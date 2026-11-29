@@ -4,6 +4,8 @@ Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to
 
 - **Server URL:** `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP, OAuth sign-in)
 - **Setup page:** https://eqdoc.com/mcp
+- **Documentation:** https://eqdoc.com/mcp/docs (setup per app, concepts, limits, playbooks, FAQ)
+- **Tool reference, one page per tool:** https://eqdoc.com/mcp/tools
 - **Full guide in Markdown:** https://eqdoc.com/mcp.md
 - **Nothing to install or host.** This repository holds the documentation, ready-made config files and example prompts for the hosted server. The server's source is not in this repository.
 
