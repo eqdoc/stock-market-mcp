@@ -5,7 +5,7 @@ eqdoc serves Indian listed-company data (NSE and BSE) to AI assistants over MCP.
 Filed data and end-of-day closes, dated. last_price (where shown): a snapshot refreshed about every five minutes in market hours, with IST time; not a tick stream, not for timing orders. Flag a stalled, not_current or unread price_status. Figures as filed / computed by eqdoc; not investment advice. This holds for every tool and is not repeated in each tool's description.
 
 - **Sign-in**: OAuth 2.1 with PKCE and Dynamic Client Registration. The app opens `mcp.eqdoc.com/authorize`, the reader signs in with their eqdoc account (Google), then sees "Connect `<app>` to eqdoc" with what the app can read (company data, nothing in the reader's account changed, no tick-by-tick prices), and chooses Allow or Cancel; Allow names the host it returns to.
-- **Access**: free for every signed-in eqdoc reader until 15 January 2027, 23:59:59 IST; from then on, eqdoc Pro.
+- **Access**: free for every signed-in eqdoc reader until 31 January 2027, 23:59:59 IST; from then on, eqdoc Pro.
 
 ## Connect
 
