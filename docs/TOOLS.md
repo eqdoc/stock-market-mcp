@@ -1,6 +1,6 @@
 # eqdoc MCP tool reference
 
-83 tools. Server: `https://mcp.eqdoc.com/mcp`. Data is end of day and as filed; no live prices; not investment advice.
+84 tools. Server: `https://mcp.eqdoc.com/mcp`. Company figures are as filed and dated. A price is the stored last traded price, refreshed about every five minutes in market hours, each with its time; not a tick stream. Not investment advice.
 
 ## Company basics
 
@@ -1249,3 +1249,15 @@ Send feedback or report a problem to the eqdoc team, only when you ask. The one 
 | `kind` | yes | string | feedback, bug, data_issue or feature_request One of: `feedback`, `bug`, `data_issue`, `feature_request` |
 | `symbol` | no | string | The company symbol the feedback is about, if any. |
 | `tool` | no | string | The name of the eqdoc tool the feedback is about, if any. |
+
+## The assistant's own tool
+
+### `describe_data`: What data eqdoc holds
+
+Lists eqdoc's datasets, sector and index names, screen fields and chart signals, and the short specs other tools read. Your assistant calls this itself when it needs an exact name; you rarely ask for it.
+
+**Example question:** What datasets does eqdoc have?
+
+| Input | Required | Type | Notes |
+|---|---|---|---|
+| `topic` | no | string | A dataset name, `sectors`, `indices`, `screen_fields`, `signals`, a doc spec, or empty for the list of datasets. |

@@ -1,6 +1,6 @@
 # eqdoc MCP: stock market MCP server for Indian stocks (NSE & BSE)
 
-Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to data on about 5,700 companies listed on India's NSE and BSE: financial statements as filed, shareholding, exchange filings and earnings calls, technical indicators, market-wide screens and signal backtests. 83 tools, read-only, every figure dated.
+Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to data on about 5,700 companies listed on India's NSE and BSE: financial statements as filed, shareholding, exchange filings and earnings calls, technical indicators, market-wide screens and signal backtests. 84 tools, read-only, every figure dated.
 
 - **Server URL:** `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP, OAuth sign-in)
 - **Setup page:** https://eqdoc.com/mcp
@@ -9,7 +9,7 @@ Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to
 - **Full guide in Markdown:** https://eqdoc.com/mcp.md
 - **Nothing to install or host.** This repository holds the documentation, ready-made config files and example prompts for the hosted server. The server's source is not in this repository.
 
-> Data is end of day and as filed. There are no live (intraday) prices. eqdoc is research data, not investment advice.
+> Company figures are as filed and dated. A price is the stored last traded price, refreshed about every five minutes in market hours, each with its time; it is not a tick stream. Ratios, indicators and backtests use end-of-day closes. eqdoc is research data, not investment advice.
 
 ## What it adds to your AI assistant
 
@@ -263,13 +263,13 @@ The server also ships prompts (MCP prompts) that walk your assistant through a c
 
 - Filed fundamentals and everything end-of-day (closes, market cap, P/E, P/B, dividend yield, the 52-week range), each dated to its close.
 - Figures are as filed, or computed by eqdoc. Say the date with any figure you quote.
-- No live (intraday) prices or volumes.
+- Last traded prices are delayed snapshots refreshed about every five minutes in market hours, each with its IST time; there is no tick stream and no intraday bars.
 - Not investment advice. Rankings and scores describe data; they are not a recommendation to buy or sell.
 
 ## Coverage and freshness
 
 - About 5,700 listed NSE and BSE companies.
-- Closes, and everything computed from them (market cap, P/E, P/B, dividend yield, technicals, returns), are for the latest settled close. The day's close is in after the market closes, about 4 pm IST; while the market is open, the market-wide tools say so instead of giving a live figure. There are no intraday prices or volumes.
+- Closes, and everything computed from them (market cap, P/E, P/B, dividend yield, technicals, returns), are for the latest settled close. The day's close is in after the market closes, about 4 pm IST; in market hours the price tools also give the stored last traded price, refreshed about every five minutes, with its IST time. There are no intraday bars or tick data.
 - Financial statements, shareholding, filings and call summaries are as the company filed them, with the date; an answer says which year or quarter it is on.
 - Depth of one call: prices up to five years (within the last five years); annual financials up to 12 years; filings up to 3650 days; shareholding up to 12 quarters; corporate actions up to 10 years; insider trades up to 12 months; a rule backtest up to 10 years.
 

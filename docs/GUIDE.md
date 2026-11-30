@@ -2,9 +2,9 @@
 
 eqdoc serves Indian listed-company data (NSE and BSE) to AI assistants over MCP. Server URL: `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP). 84 tools, all read-only except `send_feedback`, which sends a message to the eqdoc team only when the user explicitly asks. Start with `search_company` to find a symbol. Every tool's inputs are listed under "Tool inputs" below.
 
-Fundamental data and end-of-day figures from company filings and exchange closes; no live (intraday) prices or volumes. Figures as filed / computed by eqdoc; not investment advice. This holds for every tool and is not repeated in each tool's description.
+Filed data and end-of-day closes, dated. last_price (where shown): a snapshot refreshed about every five minutes in market hours, with IST time; not a tick stream, not for timing orders. Flag a stalled, not_current or unread price_status. Figures as filed / computed by eqdoc; not investment advice. This holds for every tool and is not repeated in each tool's description.
 
-- **Sign-in**: OAuth 2.1 with PKCE and Dynamic Client Registration. The app opens `mcp.eqdoc.com/authorize`, the reader signs in with their eqdoc account (Google), then sees "Connect `<app>` to eqdoc" with what the app can read (company data, nothing in the reader's account changed, no live prices), and chooses Allow or Cancel; Allow names the host it returns to.
+- **Sign-in**: OAuth 2.1 with PKCE and Dynamic Client Registration. The app opens `mcp.eqdoc.com/authorize`, the reader signs in with their eqdoc account (Google), then sees "Connect `<app>` to eqdoc" with what the app can read (company data, nothing in the reader's account changed, no tick-by-tick prices), and chooses Allow or Cancel; Allow names the host it returns to.
 - **Access**: free for every signed-in eqdoc reader until 15 January 2027, 23:59:59 IST; from then on, eqdoc Pro.
 
 ## Connect
@@ -75,13 +75,13 @@ A client that only speaks stdio: `npx mcp-remote https://mcp.eqdoc.com/mcp`. It 
 
 - Filed fundamentals and everything end-of-day (closes, market cap, P/E, P/B, dividend yield, the 52-week range), each dated to its close.
 - Figures are as filed, or computed by eqdoc. Say the date with any figure you quote.
-- No live (intraday) prices or volumes.
+- Last traded prices are delayed snapshots refreshed about every five minutes in market hours, each with its IST time; there is no tick stream and no intraday bars.
 - Not investment advice. Rankings and scores describe data; they are not a recommendation to buy or sell.
 
 ## Coverage and freshness
 
 - About 5,700 listed NSE and BSE companies.
-- Closes, and everything computed from them (market cap, P/E, P/B, dividend yield, technicals, returns), are for the latest settled close. The day's close is in after the market closes, about 4 pm IST; while the market is open, the market-wide tools say so instead of giving a live figure. There are no intraday prices or volumes.
+- Closes, and everything computed from them (market cap, P/E, P/B, dividend yield, technicals, returns), are for the latest settled close. The day's close is in after the market closes, about 4 pm IST; in market hours the price tools also give the stored last traded price, refreshed about every five minutes, with its IST time. There are no intraday bars or tick data.
 - Financial statements, shareholding, filings and call summaries are as the company filed them, with the date; an answer says which year or quarter it is on.
 - Depth of one call: prices up to five years (within the last five years); annual financials up to 12 years; filings up to 3650 days; shareholding up to 12 quarters; corporate actions up to 10 years; insider trades up to 12 months; a rule backtest up to 10 years.
 
@@ -91,9 +91,9 @@ Per reader per day (resets at midnight IST): 500 data calls, 50 screens, 100 pri
 
 What counts against each daily limit: screens: `screen`, `technicals_screen`, `signal_screen`, `indicator_screen`, `signal_backtest`, `price_screen`, `market_movers`, `market_breadth`, `sector_moves`; price histories: `price_history`, `price_change`; analyses: `analyze`; rule backtests: `rule_backtest`; downloads: `export_workbook`; feedback messages: `send_feedback`. Every call is also a data call. A download is an Excel workbook, or a CSV file from `financials`, `price_history`, `shareholding`, `screen`, `analyze`, `deals`, `insider_trades`, `index_members` (`format: "csv"`), or reading one listed filing's PDF with `read` in `documents` or `filings`.
 
-A call over a daily limit is refused with: "You have used today's N eqdoc MCP <kind> calls. The count resets at midnight IST." Nothing is spent by a refused call; wait for the reset.
+A call over a daily limit is refused with: "You have used today's N eqdoc MCP <kind> calls. The count resets at midnight IST." A call refused for the day spends no daily count, but it still uses its share of that minute's budget; wait for the reset.
 
-Per minute: a budget of 30 units. A lookup weighs 1, a screen, comparison or valuation history 3, an analysis or a file 5. At most 6 calls in flight at once. Over the limit, the call is refused with: "Too many calls this minute. Retry in N seconds." Wait that long, then retry.
+Per minute: a budget of 30 units. A lookup weighs 1, a screen, comparison or valuation history 3, an analysis or a file 5. At most 6 calls in flight at once, and at most 10 calls in one batch. Over the limit, the call is refused with: "Too many calls this minute. Retry in N seconds." Wait that long, then retry.
 
 ## Access, disconnecting and your data
 
@@ -258,7 +258,7 @@ Answer shape: Trailing dividend per share and yield against the 10-year G-Sec ra
 
 | Tool | What it does | Example question |
 |---|---|---|
-| `financials` | Profit and loss, balance sheet or cash flow, by year or by quarter, as filed. | Show HDFC Bank's quarterly results for the last two years. |
+| `financials` | Profit and loss, balance sheet or cash flow, by year or by quarter, and the balance sheet at the half-year, as filed. | Show HDFC Bank's quarterly results for the last two years. |
 | `dividends` | Every dividend with its date and amount, and the total for each financial year. | How much dividend has ITC paid in the last five years? |
 | `corporate_actions` | One company's dividends, splits, bonuses, buybacks, rights issues and mergers with their dates; or the ex-dates coming up across the market. | Which companies go ex-dividend in the next two weeks, and has Infosys had a buyback? |
 | `segments` | Revenue and profit of each business segment, by year. | How much of Reliance's profit comes from retail? |
@@ -328,7 +328,7 @@ Answer shape: Trailing dividend per share and yield against the 10-year G-Sec ra
 | `sector_moves` | How each sector moved at the last close, or over a week, a month or three months. | Which sectors did best over the last month? |
 | `global_cues` | The latest reading of the global cues, taken three times a weekday: GIFT Nifty, US and Asian indices, Brent, gold, silver, the rupee, each dated. | What are the global cues right now: US markets, Brent and GIFT Nifty? |
 | `indices` | NSE and BSE index levels at the last close, and India VIX. | Where did the Nifty, Sensex and Bank Nifty close? |
-| `index_detail` | One index in detail: level, returns over several periods, 52-week range, all-time high and valuation. | How has the Nifty Bank done this year, and how far is it from its high? |
+| `index_detail` | One index in detail: level, returns over several periods, 52-week range, all-time high, valuation and its place in its own history. | How has the Nifty Bank done this year, and how far is it from its high? |
 | `index_members` | The companies in an index, the indices a company is in, and whether one company is a member. | Is Reliance in the Nifty 50, and which indices is it in? |
 
 ### Screening
@@ -383,13 +383,13 @@ Answer shape: Trailing dividend per share and yield against the 10-year G-Sec ra
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 
 ### `peers`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 
 ### `sector_overview`
 
@@ -406,15 +406,15 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 
 ### `financials`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `statement` | yes | pnl / balance_sheet / cash_flow | - |
-| `period` | no | annual / quarterly | default "annual" |
+| `period` | no | annual / quarterly / half_year | default "annual" |
 | `years` | no | integer | 1..12; default 5 |
 | `basis` | no | c / s | default "c" |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
@@ -423,7 +423,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `years` | no | integer | 1..12; default 5 |
 
 ### `corporate_actions`
@@ -440,27 +440,27 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `years` | no | integer | 1..5; default 3 |
 
 ### `quarter_changes`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 
 ### `disclosed_kpis`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `kpis` | no | array of string | the figures wanted, e.g. ["order book", "GNPA", "cash"]; omit for all |
 
 ### `export_workbook`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `basis` | no | c / s | c consolidated, s standalone; default consolidated, else standalone where a company files no consolidated statements |
 | `years` | no | integer | 1..12; default 12 |
 
@@ -468,7 +468,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
 | `symbols` | no | array of string, 1-8 | - |
 | `sector` | no | string | a SEBI sector or industry name (list_sectors); up to 80 chars |
 | `index` | no | string | an index by name, e.g. Nifty 50; up to 60 chars |
@@ -490,7 +490,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `fiscal_year` | no | integer | one fiscal year, the year it ends in (2026 for April 2025 to March 2026); 2020..2100 |
 | `years` | no | integer | how many of the latest filed years (default 3); 1..6 |
 | `topic` | no | environment / workforce / governance / complaints / community | only this group of figures |
@@ -499,31 +499,31 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 
 ### `profit_quality`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 
 ### `implied_growth`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 
 ### `case_for_against`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 
 ### `bank_metrics`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 
 ### `bank_group`
 
@@ -538,7 +538,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
 | `since` | no | string | YYYY-MM-DD |
 | `until` | no | string | YYYY-MM-DD |
 | `client` | no | string | words in the awarding party's name, e.g. Ministry of Defence, NHAI, railway; up to 80 chars |
@@ -555,7 +555,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `from` | no | string | first day (default 90 days before until) |
 | `until` | no | string | last day (default the latest settled session) |
 | `days` | no | integer | look-back in days when from is not given (default 90); 1..400 |
@@ -565,7 +565,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `days` | no | integer | 1..3650; default 90 |
 | `kind` | no | string | a category to keep, e.g. results, board meeting, credit rating, dividend; up to 40 chars |
 | `page` | no | integer | 1..200; default 1 |
@@ -577,7 +577,7 @@ No inputs.
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `query` | yes | string | up to 300 chars |
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
 | `limit` | no | integer | 1..8; default 5 |
 | `from_date` | no | string | only filings dated on or after this day, YYYY-MM-DD: for 'last N months' or 'latest quarter' questions |
 | `to_date` | no | string | only filings dated on or before this day, YYYY-MM-DD |
@@ -587,7 +587,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `kind` | no | call_summaries / promises / said_and_done | call_summaries (default), promises or said_and_done; default "call_summaries" |
 
 ### `results_calendar`
@@ -595,7 +595,7 @@ No inputs.
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `days` | no | integer | 1..60; default 14 |
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
 | `page` | no | integer | 1..200; default 1 |
 | `page_size` | no | integer | 10..100; default 50 |
 | `min_mcap_cr` | no | number | market-wide: only companies with a market cap at or above this, in ₹ crore; 0..10000000 |
@@ -604,13 +604,13 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 
 ### `documents`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `kind` | no | annual_report / presentation / transcript / rating / all | default "all" |
 | `years` | no | integer | 1..15; default 5 |
 | `read` | no | string | read ONE listed filing's PDF: pass a link from this company's list when the filing is listed but not found by search_filings (filed minutes ago, a scan, an older document); up to 600 chars |
@@ -645,13 +645,13 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 
 ### `track_record`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
 | `status` | no | kept / slipped / missed / pending | - |
 | `limit` | no | integer | 1..50; default 15 |
 
@@ -680,7 +680,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `days` | no | integer | 7..730; default 120 |
 
 ### `people_changes`
@@ -720,7 +720,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `quarters` | no | integer | 1..12; default 4 |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
@@ -735,7 +735,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
 | `days` | no | integer | 1..90; default 30 |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
@@ -750,7 +750,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `months` | no | integer | Lookback window in months (1 to 12).; 1..12; default 12 |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
@@ -795,14 +795,14 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 
 ### `pattern_record`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `pattern` | no | string | the pattern's name in words, e.g. 'bullish engulfing'; omit it, with a symbol, to rank that company's patterns; up to 60 chars |
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
 | `index` | no | string | with a pattern and no symbol: rank this index's members on their own record of the pattern ('NIFTY 50', 'Bank Nifty') |
 | `sector` | no | string | with a pattern and no symbol: rank this sector's or industry's members ('banks', 'pharma') |
 | `family` | no | candlestick / chartpattern / indicator | with a symbol and no pattern: rank only that family of the company's patterns, all of them (candlestick shapes, chart patterns such as triangles and head and shoulders, or indicator signals) |
@@ -823,7 +823,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `days` | no | integer | 1..400; default 30 |
 
 ### `price_change`
@@ -855,7 +855,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `date` | no | string | YYYY-MM-DD; omit for the latest session |
 
 ### `market_movers`
@@ -894,13 +894,14 @@ No inputs.
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `symbol` | yes | string | an index: NIFTY, SENSEX, NIFTY BANK, INDIA VIX, or a code or name from indices; up to 60 chars |
+| `valuation_window_years` | no | integer | valuation window, years: 1, 3, 5 (default) or 10; -9007199254740991..9007199254740991 |
 
 ### `index_members`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `index` | no | string | an NSE or BSE index by name, e.g. NIFTY 50, Bank Nifty, SENSEX, NIFTY SMALLCAP 250, BSE Capital Goods; up to 60 chars |
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
 | `limit` | no | integer | members to list, largest first; the default is 60. A number at or above the index's member count lists them all; 1..2000 |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
@@ -938,12 +939,13 @@ No inputs.
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `symbols` | yes | array of string, 2-6 | - |
+| `years` | no | integer | 1..5; default 3 |
 
 ### `describe_data`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `topic` | no | string | a dataset name, 'sectors', 'indices', 'screen_fields' (the names the screen tool reads), 'signals' (the scanned chart signals signal_screen takes, their aliases and technicals_screen's conditions), or empty for the list of datasets; up to 60 chars |
+| `topic` | no | string | a dataset name, 'sectors', 'indices', 'screen_fields', 'signals', a doc spec ('quickstart', 'analyze_spec', 'screen_grammar', 'rule_backtest_spec'), or empty for the list of datasets; up to 60 chars |
 
 Other tools point here for exact names: `analyze` reads datasets, sector and index names from it, topic `signals` lists the scanned chart signals `signal_screen` takes, `technicals_screen`'s conditions and the indicator names `indicator_screen` accepts, and topic `screen_fields` the field names `screen` reads. `topic` is a dataset name, `sectors`, `indices`, `screen_fields` or `signals`; with no topic it lists the datasets.
 
@@ -1044,7 +1046,7 @@ Other tools point here for exact names: `analyze` reads datasets, sector and ind
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it; up to 20 chars |
+| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 
 ### `sector_scores`
 
