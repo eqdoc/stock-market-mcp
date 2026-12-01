@@ -47,6 +47,13 @@ Add a remote MCP server with the URL `https://mcp.eqdoc.com/mcp`, then sign in w
    mcp_servers.eqdoc = { url = "https://mcp.eqdoc.com/mcp" }
    ```
 
+#### Gemini
+1. In the Gemini sidebar at gemini.google.com, click Customize, open the Connectors tab and click + Custom. On a work or school Google account the Workspace admin can hide or block custom connectors; if + Custom is missing, ask your admin or use a personal Google account.
+2. Paste the server URL `https://mcp.eqdoc.com/mcp` into MCP Server URL and click Next. Leave Additional settings (Client ID, Client secret) empty; eqdoc registers Gemini by itself.
+3. Tick "I understand and accept the security and privacy risks" and click Connect. On the account-linking screen, click Agree and continue. Finish the next steps without a long break: Google's linking session expires after a few minutes, and if it says the session expired, start again from + Custom.
+4. Sign in to eqdoc with Google or with your email (a six-digit code), then click Allow.
+5. Gemini lists eqdoc's tools; click Connect to save. In a new chat, type @, pick eqdoc, and ask about any NSE or BSE company.
+
 #### Gemini CLI
 1. Add eqdoc to `~/.gemini/settings.json`. If the file already has an `mcpServers` block, add the eqdoc entry inside it:
    ```json
@@ -287,7 +294,7 @@ Per minute: a budget of 30 units. A lookup weighs 1, a screen, comparison or val
 ## Access, disconnecting and your data
 
 - **Sign-in**: an access token lasts 1 hour and your app refreshes it for you; a refresh token lasts 30 days, then your app asks you to sign in again.
-- **Disconnect**: remove eqdoc from your assistant's connector or MCP settings. In Claude or ChatGPT, open the connector and remove it; in Claude Code run `claude mcp remove eqdoc`; in Codex run `codex mcp remove eqdoc`; in Gemini CLI, Antigravity, Cursor or VS Code, delete the eqdoc entry from the config file; in Perplexity, open the connector and remove it. To end the access on eqdoc's side too, write to support@eqdoc.com from your account's email.
+- **Disconnect**: remove eqdoc from your assistant's connector or MCP settings. In Claude or ChatGPT, open the connector and remove it; in Claude Code run `claude mcp remove eqdoc`; in Codex run `codex mcp remove eqdoc`; in Gemini, custom connectors are not listed under Installed on the Connectors page, so open Settings, then Developer Mode, then Choose an app, and remove eqdoc there; in Gemini CLI, Antigravity, Cursor or VS Code, delete the eqdoc entry from the config file; in Perplexity, open the connector and remove it. To end the access on eqdoc's side too, write to support@eqdoc.com from your account's email.
 - **Logging**: eqdoc records each tool call (your account, the app, the tool, its arguments, the outcome and the response) to run the service and apply the limits. It does not receive your conversation with the AI app, only the tool calls the app makes. Sign-in tokens are not written to these records, and your IP address only as a salted hash.
 - **Questions, problems, a connection ended**: support@eqdoc.com. Inside a conversation, `send_feedback` sends the team a message, but only when you ask for it.
 
