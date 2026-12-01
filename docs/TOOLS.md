@@ -18,7 +18,7 @@ Find a listed company or a stock index by its name, ticker or code.
 
 ### `company_snapshot`: Company snapshot
 
-One company at a glance: last close, market cap, P/E, P/B, key ratios, growth over 3, 5 and 10 years, cash flow and EqScore.
+One company at a glance: last close, market cap, P/E, P/B, key ratios, growth over 3, 5 and 10 years, cash flow and EqScore. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time.
 
 **Example question:** Give me a quick snapshot of Mazagon Dock.
 
@@ -26,7 +26,7 @@ One company at a glance: last close, market cap, P/E, P/B, key ratios, growth ov
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 
 ### `peers`: Peer comparison
 
@@ -38,7 +38,7 @@ A company's listed peers in the same business, with their key figures.
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 
 ### `sector_overview`: Sector overview
 
@@ -73,23 +73,23 @@ Who a company is: sector, industry, indices, listings and what it does.
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 
 ## Financials
 
 ### `financials`: Financial statements
 
-Profit and loss, balance sheet or cash flow, by year or by quarter, as filed.
+Profit and loss, balance sheet or cash flow, by year or by quarter, and the balance sheet at the half-year, as filed.
 
 **Example question:** Show HDFC Bank's quarterly results for the last two years.
 
-**Returns:** `revenue`, `expenses`, `EBITDA (where it applies)`, `profit before tax`, `net profit`, `EPS`, `assets`, `liabilities`, `borrowings`, `cash flows`, `year-on-year and quarter-on-quarter change`
+**Returns:** `revenue`, `expenses`, `EBITDA (where it applies)`, `profit before tax`, `net profit`, `EPS`, `assets`, `liabilities`, `borrowings`, `cash`, `half-year balance sheet (period end date, six months)`, `cash flows`, `year-on-year and quarter-on-quarter change`
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 | `statement` | yes | string | One of: `pnl`, `balance_sheet`, `cash_flow` |
-| `period` | no | string | One of: `annual`, `quarterly` |
+| `period` | no | string | One of: `annual`, `quarterly`, `half_year` |
 | `years` | no | integer |  |
 | `basis` | no | string | One of: `c`, `s` |
 | `format` | no | string | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview One of: `json`, `csv` |
@@ -104,7 +104,7 @@ Every dividend with its date and amount, and the total for each financial year.
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 | `years` | no | integer |  |
 
 ### `corporate_actions`: Corporate actions
@@ -133,7 +133,7 @@ Revenue and profit of each business segment, by year.
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 | `years` | no | integer |  |
 
 ### `quarter_changes`: Quarter-on-quarter changes
@@ -146,7 +146,7 @@ What changed in the latest quarter against a year ago and the quarter before, an
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 
 ### `disclosed_kpis`: Company-disclosed KPIs
 
@@ -158,7 +158,7 @@ Figures a company reports in its presentations and calls: order book, AUM, NPAs,
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 | `kpis` | no | array | the figures wanted, e.g. ["order book", "GNPA", "cash"]; omit for all |
 
 ### `export_workbook`: Excel workbook download
@@ -171,7 +171,7 @@ Download a company's full Excel workbook, the same file as the Download button o
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 | `basis` | no | string | c consolidated, s standalone; default consolidated, else standalone where a company files no consolidated statements One of: `c`, `s` |
 | `years` | no | integer |  |
 
@@ -185,7 +185,7 @@ Where a company's P/E and P/B sit against their own past, for one company or up 
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | no | string | NSE ticker or BSE code |
 | `symbols` | no | array |  |
 | `sector` | no | string | a SEBI sector or industry name (list_sectors) |
 | `index` | no | string | an index by name, e.g. Nifty 50 |
@@ -219,7 +219,7 @@ A company's BRSR sustainability disclosures by fiscal year: emissions, energy, w
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 | `fiscal_year` | no | integer | one fiscal year, the year it ends in (2026 for April 2025 to March 2026) |
 | `years` | no | integer | how many of the latest filed years (default 3) |
 | `topic` | no | string | only this group of figures One of: `environment`, `workforce`, `governance`, `complaints`, `community` |
@@ -234,7 +234,7 @@ Results a company later changed: the earlier figure, the later figure and when e
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 
 ### `profit_quality`: Profit quality
 
@@ -246,7 +246,7 @@ Where reported profit came from: operations, other income, exceptional items, as
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 
 ### `implied_growth`: Growth implied by price
 
@@ -258,7 +258,7 @@ The yearly EPS growth that would bring today's P/E to its own 3-year median in f
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 
 ### `case_for_against`: Year-on-year changes for and against
 
@@ -270,7 +270,7 @@ What improved and what worsened against a year earlier, in the latest quarter an
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 
 ### `bank_metrics`: Bank metrics
 
@@ -282,7 +282,7 @@ A bank's, lender's or insurer's own book: NPAs, margins, capital, deposits, adva
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 
 ### `bank_group`: Bank group figures
 
@@ -311,7 +311,7 @@ Orders and contracts companies told the exchange they won: the client, the value
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | no | string | NSE ticker or BSE code |
 | `since` | no | string | YYYY-MM-DD |
 | `until` | no | string | YYYY-MM-DD |
 | `client` | no | string | words in the awarding party's name, e.g. Ministry of Defence, NHAI, railway |
@@ -334,7 +334,7 @@ One call for why a share moved: the days with an event or a big move, with its o
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 | `from` | no | string | first day (default 90 days before until) |
 | `until` | no | string | last day (default the latest settled session) |
 | `days` | no | integer | look-back in days when from is not given (default 90) |
@@ -350,7 +350,7 @@ A company's exchange filings and announcements, newest first, with links; or rea
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 | `days` | no | integer |  |
 | `kind` | no | string | a category to keep, e.g. results, board meeting, credit rating, dividend |
 | `page` | no | integer |  |
@@ -368,7 +368,7 @@ Search inside annual reports, results, call transcripts and filings.
 | Input | Required | Type | Notes |
 |---|---|---|---|
 | `query` | yes | string |  |
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | no | string | NSE ticker or BSE code |
 | `limit` | no | integer |  |
 | `from_date` | no | string | only filings dated on or after this day, YYYY-MM-DD: for 'last N months' or 'latest quarter' questions |
 | `to_date` | no | string | only filings dated on or before this day, YYYY-MM-DD |
@@ -384,7 +384,7 @@ What management said on earnings calls, the promises they made, and which were k
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 | `kind` | no | string | call_summaries (default), promises or said_and_done One of: `call_summaries`, `promises`, `said_and_done` |
 
 ### `results_calendar`: Results calendar
@@ -398,7 +398,7 @@ Upcoming results dates, for the market or one company.
 | Input | Required | Type | Notes |
 |---|---|---|---|
 | `days` | no | integer |  |
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | no | string | NSE ticker or BSE code |
 | `page` | no | integer |  |
 | `page_size` | no | integer |  |
 | `min_mcap_cr` | no | number | market-wide: only companies with a market cap at or above this, in ₹ crore |
@@ -413,7 +413,7 @@ A company's credit ratings: agency, rating, outlook and date.
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 
 ### `documents`: Annual reports and documents
 
@@ -425,7 +425,7 @@ Annual reports, investor presentations, call transcripts and rating reports, wit
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 | `kind` | no | string | One of: `annual_report`, `presentation`, `transcript`, `rating`, `all` |
 | `years` | no | integer |  |
 | `read` | no | string | read ONE listed filing's PDF: pass a link from this company's list when the filing is listed but not found by search_filings (filed minutes ago, a scan, an older document) |
@@ -478,7 +478,7 @@ A company's auditor, the audit opinion, any resignation or qualification, and ea
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 
 ### `track_record`: Management promises track record
 
@@ -490,7 +490,7 @@ Management promises graded as kept, slipped, missed or pending, with the words t
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | no | string | NSE ticker or BSE code |
 | `status` | no | string | One of: `kept`, `slipped`, `missed`, `pending` |
 | `limit` | no | integer |  |
 
@@ -537,7 +537,7 @@ What happened at a company lately from its filings: classified events, announcem
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 | `days` | no | integer |  |
 
 ### `people_changes`: People and auditor changes
@@ -573,7 +573,7 @@ Dated corporate events ahead for one company or the market: results board meetin
 
 ### `filings_by_topic`: Filings by topic
 
-Exchange filings on a subject across every listed company: how many, by how many companies, and the list with links.
+Exchange filings on a subject across every listed company, matched on whole words: how many, by how many companies, and the list with links.
 
 **Example question:** How many companies reported a cyber fraud on BSE in the last three months?
 
@@ -603,7 +603,7 @@ Who owns the company: promoter, foreign, domestic institution and public holding
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 | `quarters` | no | integer |  |
 | `format` | no | string | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview One of: `json`, `csv` |
 
@@ -622,7 +622,7 @@ Find a named shareholder and every company they hold.
 
 ### `deals`: Bulk and block deals
 
-Bulk and block deals reported to the exchanges (insider dealings are in insider_trades).
+Bulk and block deals reported to the exchanges, for one company or the whole market; csv gives every deal in the window.
 
 **Example question:** Were there any block deals in Zomato this month?
 
@@ -630,8 +630,9 @@ Bulk and block deals reported to the exchanges (insider dealings are in insider_
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | no | string | NSE ticker or BSE code |
 | `days` | no | integer |  |
+| `page` | no | integer |  |
 | `format` | no | string | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview One of: `json`, `csv` |
 
 ### `institutional_flows`: FII and DII flows
@@ -649,7 +650,7 @@ Daily net buying and selling by foreign and domestic institutions.
 
 ### `insider_trades`: Insider trades
 
-Promoter, director and insider buying, selling and pledging as filed under SEBI's rules.
+Promoter, director and insider buying, selling and pledging as filed under SEBI's rules, for one company or, with no symbol, the whole market.
 
 **Example question:** Did Dixon's promoters sell shares this year?
 
@@ -657,8 +658,12 @@ Promoter, director and insider buying, selling and pledging as filed under SEBI'
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
-| `months` | no | integer | Lookback window in months (1 to 12). |
+| `symbol` | no | string | NSE ticker or BSE code |
+| `months` | no | integer |  |
+| `days` | no | integer |  |
+| `action` | no | string | One of: `buy`, `sell`, `pledge`, `release` |
+| `min_value_cr` | no | number |  |
+| `page` | no | integer |  |
 | `format` | no | string | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview One of: `json`, `csv` |
 
 ### `fpi_sector`: FPI sector flows
@@ -728,7 +733,7 @@ Chart patterns and indicator signals found on a company in the last five session
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 
 ### `pattern_record`: Chart pattern track record
 
@@ -741,7 +746,7 @@ What followed a chart pattern in the past: market-wide, for one company, or ever
 | Input | Required | Type | Notes |
 |---|---|---|---|
 | `pattern` | no | string | the pattern's name in words, e.g. 'bullish engulfing'; omit it, with a symbol, to rank that company's patterns |
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | no | string | NSE ticker or BSE code |
 | `index` | no | string | with a pattern and no symbol: rank this index's members on their own record of the pattern ('NIFTY 50', 'Bank Nifty') |
 | `sector` | no | string | with a pattern and no symbol: rank this sector's or industry's members ('banks', 'pharma') |
 | `family` | no | string | with a symbol and no pattern: rank only that family of the company's patterns, all of them (candlestick shapes, chart patterns such as triangles and head and shoulders, or indicator signals) One of: `candlestick`, `chartpattern`, `indicator` |
@@ -774,12 +779,12 @@ A company's delivery percentage by day and its exchange price band.
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 | `days` | no | integer |  |
 
 ### `price_change`: Price change over a period
 
-How a stock or index moved over any window: start and end closes, change, highs and lows, drawdown and volatility.
+How a stock or index moved over any window: start and end closes, change, highs and lows, drawdown and volatility. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time.
 
 **Example question:** How did the Nifty move over the last three months, and how does it compare with the Sensex?
 
@@ -830,7 +835,7 @@ What else was true on the day a share moved: its move, anything filed that day, 
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 | `date` | no | string | YYYY-MM-DD; omit for the latest session |
 
 ### `market_movers`: Market movers
@@ -886,7 +891,7 @@ No inputs.
 
 ### `indices`: Stock indices
 
-NSE and BSE index levels at the last close, and India VIX.
+NSE and BSE index levels at the last close, and India VIX. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time.
 
 **Example question:** Where did the Nifty, Sensex and Bank Nifty close?
 
@@ -896,15 +901,16 @@ No inputs.
 
 ### `index_detail`: Index detail
 
-One index in detail: level, returns over several periods, 52-week range, all-time high and valuation.
+One index in detail: level, returns over several periods, 52-week range, all-time high, valuation and its place in its own history. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time.
 
 **Example question:** How has the Nifty Bank done this year, and how far is it from its high?
 
-**Returns:** `close`, `change`, `returns (5 days to 1 year, year to date)`, `52-week high and low`, `all-time high and drawdown`, `P/E, P/B, dividend yield`
+**Returns:** `close`, `change`, `returns (5 days to 1 year, year to date)`, `52-week high and low`, `all-time high and drawdown`, `P/E, P/B, dividend yield`, `where each sits in its own history (percentile, low, median, high, days held)`
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
 | `symbol` | yes | string | an index: NIFTY, SENSEX, NIFTY BANK, INDIA VIX, or a code or name from indices |
+| `valuation_window_years` | no | integer | valuation window, years: 1, 3, 5 (default) or 10 |
 
 ### `index_members`: Index members
 
@@ -917,7 +923,7 @@ The companies in an index, the indices a company is in, and whether one company 
 | Input | Required | Type | Notes |
 |---|---|---|---|
 | `index` | no | string | an NSE or BSE index by name, e.g. NIFTY 50, Bank Nifty, SENSEX, NIFTY SMALLCAP 250, BSE Capital Goods |
-| `symbol` | no | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | no | string | NSE ticker or BSE code |
 | `limit` | no | integer | members to list, largest first; the default is 60. A number at or above the index's member count lists them all |
 | `format` | no | string | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview One of: `json`, `csv` |
 
@@ -966,7 +972,7 @@ Test your own rule on daily prices: trades, win rate, return against holding and
 
 ### `compare`: Compare companies
 
-Two to six companies side by side: valuation, ratios, growth over 3, 5 and 10 years, cash flow and EqScore.
+Two to six companies side by side: valuation, ratios, growth over 3, 5 and 10 years, cash flow and EqScore. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time.
 
 **Example question:** Compare TCS, Infosys and HCL Tech.
 
@@ -975,6 +981,19 @@ Two to six companies side by side: valuation, ratios, growth over 3, 5 and 10 ye
 | Input | Required | Type | Notes |
 |---|---|---|---|
 | `symbols` | yes | array |  |
+| `years` | no | integer |  |
+
+### `describe_data`: Describe available data
+
+What data eqdoc holds and the exact names to ask for it by.
+
+**Example question:** What figures can I ask for about banks?
+
+**Returns:** `datasets`, `figures`, `units`, `sector names`, `index names`
+
+| Input | Required | Type | Notes |
+|---|---|---|---|
+| `topic` | no | string | a dataset name, 'sectors', 'indices', 'screen_fields', 'signals', a doc spec ('quickstart', 'analyze_spec', 'screen_grammar', 'rule_backtest_spec'), or empty for the list of datasets |
 
 ### `analyze`: Analyze data across companies
 
@@ -1123,7 +1142,7 @@ A company's EqScore (0 to 100, against its own sector) with every check behind i
 
 | Input | Required | Type | Notes |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS) or BSE code (e.g. 500325), as eqdoc lists it |
+| `symbol` | yes | string | NSE ticker or BSE code |
 
 ### `sector_scores`: Sector EqScore ranking
 
@@ -1249,15 +1268,3 @@ Send feedback or report a problem to the eqdoc team, only when you ask. The one 
 | `kind` | yes | string | feedback, bug, data_issue or feature_request One of: `feedback`, `bug`, `data_issue`, `feature_request` |
 | `symbol` | no | string | The company symbol the feedback is about, if any. |
 | `tool` | no | string | The name of the eqdoc tool the feedback is about, if any. |
-
-## The assistant's own tool
-
-### `describe_data`: What data eqdoc holds
-
-Lists eqdoc's datasets, sector and index names, screen fields and chart signals, and the short specs other tools read. Your assistant calls this itself when it needs an exact name; you rarely ask for it.
-
-**Example question:** What datasets does eqdoc have?
-
-| Input | Required | Type | Notes |
-|---|---|---|---|
-| `topic` | no | string | A dataset name, `sectors`, `indices`, `screen_fields`, `signals`, a doc spec, or empty for the list of datasets. |

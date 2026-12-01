@@ -114,7 +114,7 @@ A client that only speaks stdio: `npx mcp-remote https://mcp.eqdoc.com/mcp`. It 
 
 More in [`examples/prompts.md`](examples/prompts.md).
 
-## Tools (83)
+## Tools (84)
 
 The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS.md).
 
@@ -123,7 +123,7 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 | Tool | What it does | Example question |
 |---|---|---|
 | `search_company` | Find a listed company or a stock index by its name, ticker or code. | What is the ticker for Tata Consultancy Services? |
-| `company_snapshot` | One company at a glance: last close, market cap, P/E, P/B, key ratios, growth over 3, 5 and 10 years, cash flow and EqScore. | Give me a quick snapshot of Mazagon Dock. |
+| `company_snapshot` | One company at a glance: last close, market cap, P/E, P/B, key ratios, growth over 3, 5 and 10 years, cash flow and EqScore. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time. | Give me a quick snapshot of Mazagon Dock. |
 | `peers` | A company's listed peers in the same business, with their key figures. | Who are HDFC Asset Management's peers? |
 | `sector_overview` | All companies in a sector or industry with their key figures, largest first. | Show me the largest cement companies. |
 | `list_sectors` | The sectors eqdoc classifies companies into, with company counts. | Which sectors does eqdoc cover? |
@@ -133,7 +133,7 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 
 | Tool | What it does | Example question |
 |---|---|---|
-| `financials` | Profit and loss, balance sheet or cash flow, by year or by quarter, as filed. | Show HDFC Bank's quarterly results for the last two years. |
+| `financials` | Profit and loss, balance sheet or cash flow, by year or by quarter, and the balance sheet at the half-year, as filed. | Show HDFC Bank's quarterly results for the last two years. |
 | `dividends` | Every dividend with its date and amount, and the total for each financial year. | How much dividend has ITC paid in the last five years? |
 | `corporate_actions` | One company's dividends, splits, bonuses, buybacks, rights issues and mergers with their dates; or the ex-dates coming up across the market. | Which companies go ex-dividend in the next two weeks, and has Infosys had a buyback? |
 | `segments` | Revenue and profit of each business segment, by year. | How much of Reliance's profit comes from retail? |
@@ -171,7 +171,7 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 | `filing_events` | What happened at a company lately from its filings: classified events, announcements and the latest of each kind. | Any management changes or fund raises at Zee recently? |
 | `people_changes` | CEO, MD, CFO, company secretary, auditor, chairman and director appointments and exits from exchange filings, for one company or across the market. | Which companies had a CFO or auditor resign in the last 90 days? |
 | `catalyst_calendar` | Dated corporate events ahead for one company or the market: results board meetings, dividend, split, bonus, rights and buyback dates, and general meetings. | What dated catalysts and corporate actions are coming up for Reliance in the next 60 days? |
-| `filings_by_topic` | Exchange filings on a subject across every listed company: how many, by how many companies, and the list with links. | How many companies reported a cyber fraud on BSE in the last three months? |
+| `filings_by_topic` | Exchange filings on a subject across every listed company, matched on whole words: how many, by how many companies, and the list with links. | How many companies reported a cyber fraud on BSE in the last three months? |
 
 ### Ownership & deals
 
@@ -179,9 +179,9 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 |---|---|---|
 | `shareholding` | Who owns the company: promoter, foreign, domestic institution and public holdings by quarter, with pledges. | How has the promoter holding in Adani Ports changed this year? |
 | `holders` | Find a named shareholder and every company they hold. | Which companies does LIC hold more than 5% of? |
-| `deals` | Bulk and block deals reported to the exchanges (insider dealings are in insider_trades). | Were there any block deals in Zomato this month? |
+| `deals` | Bulk and block deals reported to the exchanges, for one company or the whole market; csv gives every deal in the window. | Were there any block deals in Zomato this month? |
 | `institutional_flows` | Daily net buying and selling by foreign and domestic institutions. | Have foreign investors been buying or selling this month? |
-| `insider_trades` | Promoter, director and insider buying, selling and pledging as filed under SEBI's rules. | Did Dixon's promoters sell shares this year? |
+| `insider_trades` | Promoter, director and insider buying, selling and pledging as filed under SEBI's rules, for one company or, with no symbol, the whole market. | Did Dixon's promoters sell shares this year? |
 | `fpi_sector` | Which sectors foreign portfolio investors bought and sold, by fortnight or summed over a window. | Which sectors did FPIs sell most in the last month? |
 
 ### Market & macro
@@ -194,7 +194,7 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 | `pattern_record` | What followed a chart pattern in the past: market-wide, for one company, or every member of an index or sector ranked on its own record. | How often did a bullish engulfing pattern go on to rise within five sessions? |
 | `technicals` | A company's or index's technical indicators at its last close: RSI, moving averages, MACD, Bollinger Bands, support and resistance and more. | What is TCS's RSI and is it above its 200-day average? |
 | `delivery` | A company's delivery percentage by day and its exchange price band. | What was the delivery percentage in Infosys last week? |
-| `price_change` | How a stock or index moved over any window: start and end closes, change, highs and lows, drawdown and volatility. | How did the Nifty move over the last three months, and how does it compare with the Sensex? |
+| `price_change` | How a stock or index moved over any window: start and end closes, change, highs and lows, drawdown and volatility. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time. | How did the Nifty move over the last three months, and how does it compare with the Sensex? |
 | `ipo_analysis` | A note on one IPO from its offer document: financials, issue, objects, promoters and risks. | Analyse the Lenskart IPO from its offer document. |
 | `recent_listings` | Companies that listed recently, with their first-session close and return since listing. | Which companies listed in the last 60 days? |
 | `what_moved` | What else was true on the day a share moved: its move, anything filed that day, how its sector moved and what institutions did. | Why did Tata Steel fall yesterday: was it news or the sector? |
@@ -202,8 +202,8 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 | `market_breadth` | How many companies rose, fell or closed at a 52-week high or low at the last close, and how many sit above their moving averages. | How broad was yesterday's market: how many stocks advanced and declined? |
 | `sector_moves` | How each sector moved at the last close, or over a week, a month or three months. | Which sectors did best over the last month? |
 | `global_cues` | The latest reading of the global cues, taken three times a weekday: GIFT Nifty, US and Asian indices, Brent, gold, silver, the rupee, each dated. | What are the global cues right now: US markets, Brent and GIFT Nifty? |
-| `indices` | NSE and BSE index levels at the last close, and India VIX. | Where did the Nifty, Sensex and Bank Nifty close? |
-| `index_detail` | One index in detail: level, returns over several periods, 52-week range, all-time high and valuation. | How has the Nifty Bank done this year, and how far is it from its high? |
+| `indices` | NSE and BSE index levels at the last close, and India VIX. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time. | Where did the Nifty, Sensex and Bank Nifty close? |
+| `index_detail` | One index in detail: level, returns over several periods, 52-week range, all-time high, valuation and its place in its own history. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time. | How has the Nifty Bank done this year, and how far is it from its high? |
 | `index_members` | The companies in an index, the indices a company is in, and whether one company is a member. | Is Reliance in the Nifty 50, and which indices is it in? |
 
 ### Screening
@@ -212,7 +212,8 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 |---|---|---|
 | `screen` | Filter every listed company with simple conditions, like a stock screener. | Which companies have ROE above 20%, debt to equity below 0.5 and EqScore above 70? |
 | `rule_backtest` | Test your own rule on daily prices: trades, win rate, return against holding and the Nifty 50, drawdown, by year. Past only; costs not modelled. | How would buying Nifty 50 stocks when RSI(14) is below 30 and the close is above the 200-day average, and leaving after 20 sessions, have done over five years? |
-| `compare` | Two to six companies side by side: valuation, ratios, growth over 3, 5 and 10 years, cash flow and EqScore. | Compare TCS, Infosys and HCL Tech. |
+| `compare` | Two to six companies side by side: valuation, ratios, growth over 3, 5 and 10 years, cash flow and EqScore. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time. | Compare TCS, Infosys and HCL Tech. |
+| `describe_data` | What data eqdoc holds and the exact names to ask for it by. | What figures can I ask for about banks? |
 | `analyze` | Any calculation across companies: returns, rankings, medians, multi-condition screens and charts. | Which Nifty 500 companies rose more than 30% in a year and have receivables below 10% of sales? |
 | `technicals_screen` | Which members of an index, sector or the market meet one technical condition, such as trading below the 50-day average. | Which Nifty 50 stocks are trading below their 200-day moving average? |
 | `signal_screen` | Which companies showed a named chart signal, market-wide, on a date or in the last sessions: a Supertrend flip up, a MACD crossover, a 52-week high breakout. | How many stocks gave a Supertrend flip up on the latest session? List them. |
@@ -279,9 +280,9 @@ Per reader per day (resets at midnight IST): 500 data calls, 50 screens, 100 pri
 
 What counts against each daily limit: screens: `screen`, `technicals_screen`, `signal_screen`, `indicator_screen`, `signal_backtest`, `price_screen`, `market_movers`, `market_breadth`, `sector_moves`; price histories: `price_history`, `price_change`; analyses: `analyze`; rule backtests: `rule_backtest`; downloads: `export_workbook`; feedback messages: `send_feedback`. Every call is also a data call. A download is an Excel workbook, or a CSV file from `financials`, `price_history`, `shareholding`, `screen`, `analyze`, `deals`, `insider_trades`, `index_members` (`format: "csv"`), or reading one listed filing's PDF with `read` in `documents` or `filings`.
 
-A call over a daily limit is refused with: "You have used today's N eqdoc MCP <kind> calls. The count resets at midnight IST." Nothing is spent by a refused call; wait for the reset.
+A call over a daily limit is refused with: "You have used today's N eqdoc MCP <kind> calls. The count resets at midnight IST." A call refused for the day spends no daily count, but it still uses its share of that minute's budget; wait for the reset.
 
-Per minute: a budget of 30 units. A lookup weighs 1, a screen, comparison or valuation history 3, an analysis or a file 5. At most 6 calls in flight at once. Over the limit, the call is refused with: "Too many calls this minute. Retry in N seconds." Wait that long, then retry.
+Per minute: a budget of 30 units. A lookup weighs 1, a screen, comparison or valuation history 3, an analysis or a file 5. At most 6 calls in flight at once, and at most 10 calls in one batch. Over the limit, the call is refused with: "Too many calls this minute. Retry in N seconds." Wait that long, then retry.
 
 ## Access, disconnecting and your data
 

@@ -296,7 +296,7 @@ Answer shape: Trailing dividend per share and yield against the 10-year G-Sec ra
 | `filing_events` | What happened at a company lately from its filings: classified events, announcements and the latest of each kind. | Any management changes or fund raises at Zee recently? |
 | `people_changes` | CEO, MD, CFO, company secretary, auditor, chairman and director appointments and exits from exchange filings, for one company or across the market. | Which companies had a CFO or auditor resign in the last 90 days? |
 | `catalyst_calendar` | Dated corporate events ahead for one company or the market: results board meetings, dividend, split, bonus, rights and buyback dates, and general meetings. | What dated catalysts and corporate actions are coming up for Reliance in the next 60 days? |
-| `filings_by_topic` | Exchange filings on a subject across every listed company: how many, by how many companies, and the list with links. | How many companies reported a cyber fraud on BSE in the last three months? |
+| `filings_by_topic` | Exchange filings on a subject across every listed company, matched on whole words: how many, by how many companies, and the list with links. | How many companies reported a cyber fraud on BSE in the last three months? |
 
 ### Ownership & deals
 
@@ -304,9 +304,9 @@ Answer shape: Trailing dividend per share and yield against the 10-year G-Sec ra
 |---|---|---|
 | `shareholding` | Who owns the company: promoter, foreign, domestic institution and public holdings by quarter, with pledges. | How has the promoter holding in Adani Ports changed this year? |
 | `holders` | Find a named shareholder and every company they hold. | Which companies does LIC hold more than 5% of? |
-| `deals` | Bulk and block deals reported to the exchanges (insider dealings are in insider_trades). | Were there any block deals in Zomato this month? |
+| `deals` | Bulk and block deals reported to the exchanges, for one company or the whole market; csv gives every deal in the window. | Were there any block deals in Zomato this month? |
 | `institutional_flows` | Daily net buying and selling by foreign and domestic institutions. | Have foreign investors been buying or selling this month? |
-| `insider_trades` | Promoter, director and insider buying, selling and pledging as filed under SEBI's rules. | Did Dixon's promoters sell shares this year? |
+| `insider_trades` | Promoter, director and insider buying, selling and pledging as filed under SEBI's rules, for one company or, with no symbol, the whole market. | Did Dixon's promoters sell shares this year? |
 | `fpi_sector` | Which sectors foreign portfolio investors bought and sold, by fortnight or summed over a window. | Which sectors did FPIs sell most in the last month? |
 
 ### Market & macro
@@ -737,6 +737,7 @@ No inputs.
 |---|---|---|---|
 | `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
 | `days` | no | integer | 1..90; default 30 |
+| `page` | no | integer | 1..500; default 1 |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
 ### `institutional_flows`
@@ -750,8 +751,12 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
-| `months` | no | integer | Lookback window in months (1 to 12).; 1..12; default 12 |
+| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
+| `months` | no | integer | 1..12; default 12 |
+| `days` | no | integer | 1..90; default 30 |
+| `action` | no | buy / sell / pledge / release | - |
+| `min_value_cr` | no | number | - |
+| `page` | no | integer | 1..500; default 1 |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
 ### `fpi_sector`

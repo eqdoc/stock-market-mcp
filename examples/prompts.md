@@ -85,6 +85,7 @@ Copy any of these into your assistant once eqdoc is connected. They ask for fact
 - Which companies have ROE above 20%, debt to equity below 0.5 and EqScore above 70? (`screen`)
 - How would buying Nifty 50 stocks when RSI(14) is below 30 and the close is above the 200-day average, and leaving after 20 sessions, have done over five years? (`rule_backtest`)
 - Compare TCS, Infosys and HCL Tech. (`compare`)
+- What figures can I ask for about banks? (`describe_data`)
 - Which Nifty 500 companies rose more than 30% in a year and have receivables below 10% of sales? (`analyze`)
 - Which Nifty 50 stocks are trading below their 200-day moving average? (`technicals_screen`)
 - How many stocks gave a Supertrend flip up on the latest session? List them. (`signal_screen`)
