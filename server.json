@@ -8,11 +8,27 @@
     "source": "github"
   },
   "websiteUrl": "https://eqdoc.com/mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://mcp.eqdoc.com/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://eqdoc.com/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    },
+    {
+      "src": "https://eqdoc.com/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
     }
   ]
 }
