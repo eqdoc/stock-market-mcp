@@ -1,6 +1,6 @@
 # eqdoc MCP server: guide
 
-eqdoc serves Indian listed-company data (NSE and BSE) to AI assistants over MCP. Server URL: `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP). 84 tools, all read-only except `send_feedback`, which sends a message to the eqdoc team only when the user explicitly asks. Start with `search_company` to find a symbol. Every tool's inputs are listed under "Tool inputs" below.
+eqdoc serves Indian listed-company data (NSE and BSE) to AI assistants over MCP. Server URL: `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP). 85 tools, all read-only except `send_feedback`, which sends a message to the eqdoc team only when the user explicitly asks. Start with `search_company` to find a symbol. Every tool's inputs are listed under "Tool inputs" below.
 
 Filed data and end-of-day closes, dated. last_price (where shown): a snapshot refreshed about every five minutes in market hours, with IST time; not a tick stream, not for timing orders. Flag a stalled, not_current or unread price_status. Figures as filed / computed by eqdoc; not investment advice. This holds for every tool and is not repeated in each tool's description.
 
@@ -287,6 +287,7 @@ Answer shape: Trailing dividend per share and yield against the 10-year G-Sec ra
 | Tool | What it does | Example question |
 |---|---|---|
 | `order_wins` | Orders and contracts companies told the exchange they won: the client, the value and its share of sales, the order type and when it runs, from April 2024. | Which Ministry of Defence orders were won in the last six months, and by whom? |
+| `order_book` | Weekly tracker of announced order wins by theme (defence, railways, EMS, EPC, power T&D, water, roads) and sector, ranked by share of sales. | Defence orders this week as a share of sales. |
 | `event_timeline` | One call for why a share moved: the days with an event or a big move, with its orders, results and filings beside its, the Nifty's and the sector's move. | Line up BEL's orders and results against its price over the last three months. |
 | `filings` | A company's exchange filings and announcements, newest first, with links; or read one listed filing. | What has Infosys announced in the last three months? |
 | `search_filings` | Search inside annual reports, results, call transcripts and filings. | What did L&T say about its order pipeline in its last call? |
@@ -332,7 +333,7 @@ Answer shape: Trailing dividend per share and yield against the 10-year G-Sec ra
 | `what_moved` | What else was true on the day a share moved: its move, anything filed that day, how its sector moved and what institutions did. | Why did Tata Steel fall yesterday: was it news or the sector? |
 | `market_movers` | The biggest gainers or losers in the whole market at the last close. | Which stocks gained the most at yesterday's close? |
 | `market_breadth` | How many companies rose, fell or closed at a 52-week high or low at the last close, and how many sit above their moving averages. | How broad was yesterday's market: how many stocks advanced and declined? |
-| `sector_moves` | How each sector moved at the last close, or over a week, a month or three months. | Which sectors did best over the last month? |
+| `sector_moves` | How each sector moved at the last close, or over a week, the month so far, last month, three months, the year so far or a year. | Which sector did best this month? |
 | `global_cues` | The latest reading of the global cues, taken three times a weekday: GIFT Nifty, US and Asian indices, Brent, gold, silver, the rupee, each dated. | What are the global cues right now: US markets, Brent and GIFT Nifty? |
 | `indices` | NSE and BSE index levels at the last close, and India VIX. | Where did the Nifty, Sensex and Bank Nifty close? |
 | `index_detail` | One index in detail: level, returns over several periods, 52-week range, all-time high, valuation and its place in its own history. | How has the Nifty Bank done this year, and how far is it from its high? |
@@ -548,15 +549,25 @@ No inputs.
 | `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
 | `since` | no | string | YYYY-MM-DD |
 | `until` | no | string | YYYY-MM-DD |
-| `client` | no | string | words in the awarding party's name, e.g. Ministry of Defence, NHAI, railway; up to 80 chars |
-| `min_value_cr` | no | number | across companies: the smallest value in ₹ crore (default 500; 0 with a client); 0..1000000 |
+| `client` | no | string | awarding party words, e.g. Ministry of Defence, NHAI, railway; up to 80 chars |
+| `min_value_cr` | no | number | min ₹ crore across companies (default 500; 0 with client/min_pct_of_sales); 0..1000000 |
 | `order_type` | no | new / amendment / extension / cancellation / l1 / other | - |
-| `min_pct_of_sales` | no | number | across companies: only orders worth at least this percent of the company's latest full-year sales (10 = a tenth of a year's sales); judged over the whole window, not the largest rows by size; min_value_cr then defaults to 0; 0..1000000 |
-| `wins_only` | no | boolean | across companies: only new awards; drops L1 bids, amendments, extensions, cancellations, MoUs and project values (every row says counts_as_win, and why not) |
-| `related_party` | no | yes / no / unstated | across companies: only orders the filing itself answers as a related-party transaction (yes), not one (no) or does not say (unstated) |
-| `offset` | no | integer | across companies: rows to skip; pass the previous answer's next_offset to read the next 50; 0..5000 |
-| `sort` | no | value / pct_of_sales | across companies: value (default, the largest rupee value first) or pct_of_sales (the largest share of the company's sales first) |
-| `sector` | no | string | across companies: only this sector or industry (words in SEBI sector, SEBI macro sector, macro sector or industry, e.g. Power, Capital Goods, Construction); up to 60 chars |
+| `min_pct_of_sales` | no | number | min % of latest full-year sales across companies; 0..1000000 |
+| `wins_only` | no | boolean | only new awards (drops L1, amendments, extensions, cancellations, MoUs) |
+| `related_party` | no | yes / no / unstated | filter by filing's related-party answer |
+| `offset` | no | integer | rows to skip (pass next_offset); 0..5000 |
+| `sort` | no | value / pct_of_sales | value (default) or pct_of_sales |
+| `sector` | no | string | SEBI sector or industry, e.g. Power, Capital Goods, Construction; up to 60 chars |
+
+### `order_book`
+
+| Input | Required | Type | Note |
+|---|---|---|---|
+| `weeks` | no | integer | IST weeks (default 12, max 52); 1..52 |
+| `theme` | no | defence / railways / ems / capital-goods-epc / power-td / water / roads | theme slug |
+| `sector` | no | string | SEBI sector name; up to 60 chars |
+| `min_pct_of_sales` | no | number | min % of latest FY sales; 0..100000 |
+| `sort` | no | pct_of_sales / value | pct_of_sales (default) or value |
 
 ### `event_timeline`
 
@@ -763,6 +774,7 @@ No inputs.
 | `days` | no | integer | 1..90 |
 | `action` | no | buy / sell / pledge / release | - |
 | `min_value_cr` | no | number | - |
+| `include_transfers` | no | boolean | include non-market transfers in buy/sell totals (default false) |
 | `page` | no | integer | 1..500; default 1 |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
@@ -889,7 +901,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `period` | no | today / 1w / 1m / 3m | default "today" |
+| `period` | no | today / 1w / 1m / 3m / mtd / last_month / ytd / 1y | today (default), 1w, 1m, 3m, mtd (month to date), last_month, ytd or 1y; default "today" |
 | `tier` | no | sector / industry | sector (default) or industry: the level each row is a group at |
 | `weight` | no | mcap / equal / count | how the return is weighted: mcap (market-cap weighted, default), or equal (each company counts once; count is the same) |
 
@@ -929,6 +941,7 @@ No inputs.
 | `group_by` | no | sector / industry | top per_group of each sector or industry in one call |
 | `per_group` | no | integer | with group_by: how many from each group (default 3); 1..10 |
 | `universe` | no | all / psu | psu: government-owned listed companies in every sector |
+| `strict` | no | boolean | exclude rows with missing/undisclosed filtered fields |
 | `as_of` | no | string | a past date (YYYY-MM-DD, from 2016-01-01 to yesterday): screen as the market stood then, with no look-ahead; no shortlist order then, only the fields held for a past date |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
@@ -957,7 +970,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `topic` | no | string | a dataset name, 'sectors', 'indices', 'screen_fields', 'signals', a doc spec ('quickstart', 'analyze_spec', 'screen_grammar', 'rule_backtest_spec'), or empty for the list of datasets; up to 60 chars |
+| `topic` | no | string | a dataset name, 'sectors', 'indices', 'screen_fields', 'field_mapping', 'signals', a doc spec ('quickstart', 'analyze_spec', 'screen_grammar', 'rule_backtest_spec'), or empty for the list of datasets; up to 60 chars |
 
 Other tools point here for exact names: `analyze` reads datasets, sector and index names from it, topic `signals` lists the scanned chart signals `signal_screen` takes, `technicals_screen`'s conditions and the indicator names `indicator_screen` accepts, and topic `screen_fields` the field names `screen` reads. `topic` is a dataset name, `sectors`, `indices`, `screen_fields` or `signals`; with no topic it lists the datasets.
 
@@ -965,15 +978,18 @@ Other tools point here for exact names: `analyze` reads datasets, sector and ind
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `version` | yes | value | the spec version: 2 |
-| `universe` | no | value | exactly one of {symbols:[..]} {indices:[..]} {group:{field,equals/in}} {index_members:'NIFTY 500'} {all:true} |
-| `columns` | no | value | An object keyed by column name; each value an object {dataset, metric, stat, window?, entity?} or {derive, ...} or {dim}. Not a string. |
+| `version` | no | value | spec version: 2 |
+| `universe` | no | value | {symbols}/{indices}/{group}/{index_members}/{all:true} |
+| `columns` | no | value | named columns: {dataset,metric,stat,window?,entity?}/{derive}/{dim} |
 | `filter` | no | value | {and:[...]} / {or:[...]} of {col, op: gt/gte/lt/lte/eq/ne, value/ref} or {col, between:[lo,hi]} or {dim, in:[..]} |
 | `rank` | no | value | {by: column, dir: 'asc'/'desc'} |
 | `limit` | no | integer | rows to list, up to 200; with format csv leave it out to get every row that passes; 1..200 |
 | `aggregate` | no | value | {fn, of: column, by?: dimension}, with output 'aggregate' |
 | `output` | no | rows / aggregate / series | - |
 | `series` | no | value | {lines:[{dataset,metric,entity,label}], window, bucket, transform}, with output 'series' |
+| `exclude_low_base` | no | boolean | exclude >=10x low-base growth rows (rows also carry low_base boolean) |
+| `compact` | no | boolean | compact inline rows + as_of_by_field (~75% smaller) |
+| `validate_only` | no | boolean | dry-run validation at 0 quota |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
 ### `technicals_screen`
@@ -1010,12 +1026,14 @@ Other tools point here for exact names: `analyze` reads datasets, sector and ind
 |---|---|---|---|
 | `conditions` | yes | array of object, 1-5 | - |
 | `combine` | no | and / or | - |
-| `date` | no | string | judge on this scan day, YYYY-MM-DD (omit for the latest) |
+| `date` | no | string | scan day YYYY-MM-DD (omit for latest) |
+| `symbols` | no | array of string, 1-100 | up to 100 symbols (defaults liquid to 'all') |
 | `index` | no | string | an index by name ('NIFTY 50', 'Bank Nifty', 'NIFTY IT'); only that index's members, as the index lists them |
-| `sector` | no | string | a sector or industry by name ('pharma', 'banks', 'cement') |
-| `min_market_cap_cr` | no | number | only companies with at least this market cap, ₹ crore; 0..10000000 |
-| `liquid` | no | liquid / all | liquid names only (default) or every name written |
-| `limit` | no | integer | rows to list; 1..50; default 50 |
+| `sector` | no | string | sector or industry name ('pharma', 'banks') |
+| `min_market_cap_cr` | no | number | min market cap, ₹ cr; 0..10000000 |
+| `liquid` | no | liquid / all | 'liquid' (default) or 'all' (default with symbols) |
+| `compact` | no | boolean | concise rows without verbose notes |
+| `limit` | no | integer | max rows (default 50); 1..100 |
 
 ### `signal_backtest`
 

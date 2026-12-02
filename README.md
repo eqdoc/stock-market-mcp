@@ -1,6 +1,6 @@
 # eqdoc MCP: stock market MCP server for Indian stocks (NSE & BSE)
 
-Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to data on about 5,700 companies listed on India's NSE and BSE: financial statements as filed, shareholding, exchange filings and earnings calls, technical indicators, market-wide screens and signal backtests. 84 tools, read-only, every figure dated.
+Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to data on about 5,700 companies listed on India's NSE and BSE: financial statements as filed, shareholding, exchange filings and earnings calls, technical indicators, market-wide screens and signal backtests. 85 tools, read-only, every figure dated.
 
 - **Server URL:** `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP, OAuth sign-in)
 - **Setup page:** https://eqdoc.com/mcp
@@ -121,7 +121,7 @@ A client that only speaks stdio: `npx mcp-remote https://mcp.eqdoc.com/mcp`. It 
 
 More in [`examples/prompts.md`](examples/prompts.md).
 
-## Tools (84)
+## Tools (85)
 
 The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS.md).
 
@@ -162,6 +162,7 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 | Tool | What it does | Example question |
 |---|---|---|
 | `order_wins` | Orders and contracts companies told the exchange they won: the client, the value and its share of sales, the order type and when it runs, from April 2024. | Which Ministry of Defence orders were won in the last six months, and by whom? |
+| `order_book` | Weekly tracker of announced order wins by theme (defence, railways, EMS, EPC, power T&D, water, roads) and sector, ranked by share of sales. | Defence orders this week as a share of sales. |
 | `event_timeline` | One call for why a share moved: the days with an event or a big move, with its orders, results and filings beside its, the Nifty's and the sector's move. | Line up BEL's orders and results against its price over the last three months. |
 | `filings` | A company's exchange filings and announcements, newest first, with links; or read one listed filing. | What has Infosys announced in the last three months? |
 | `search_filings` | Search inside annual reports, results, call transcripts and filings. | What did L&T say about its order pipeline in its last call? |
