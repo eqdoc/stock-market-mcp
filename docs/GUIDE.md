@@ -1,6 +1,6 @@
 # eqdoc MCP server: guide
 
-eqdoc serves Indian listed-company data (NSE and BSE) to AI assistants over MCP. Server URL: `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP). 85 tools, all read-only except `send_feedback`, which sends a message to the eqdoc team only when the user explicitly asks. Start with `search_company` to find a symbol. Every tool's inputs are listed under "Tool inputs" below.
+eqdoc serves Indian listed-company data (NSE and BSE) to AI assistants over MCP. Server URL: `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP). 86 tools, all read-only except `send_feedback`, which sends a message to the eqdoc team only when the user explicitly asks. Start with `search_company` to find a symbol. Every tool's inputs are listed under "Tool inputs" below.
 
 Filed data and end-of-day closes, dated. last_price (where shown): a snapshot refreshed about every five minutes in market hours, with IST time; not a tick stream, not for timing orders. Flag a stalled, not_current or unread price_status. Figures as filed / computed by eqdoc; not investment advice. This holds for every tool and is not repeated in each tool's description.
 
@@ -311,6 +311,7 @@ Answer shape: Trailing dividend per share and yield against the 10-year G-Sec ra
 | Tool | What it does | Example question |
 |---|---|---|
 | `shareholding` | Who owns the company: promoter, foreign, domestic institution and public holdings by quarter, with pledges. | How has the promoter holding in Adani Ports changed this year? |
+| `portfolio_review` | A pasted list of holdings reviewed as a portfolio: value, weights, sector mix, concentration and every row left out. | Here are my holdings: Reliance 50, HDFC Bank 120, Infosys 80. Check this. |
 | `holders` | Find a named shareholder and every company they hold. | Which companies does LIC hold more than 5% of? |
 | `deals` | Bulk and block deals reported to the exchanges, for one company or the whole market; csv gives every deal in the window. | Were there any block deals in Zomato this month? |
 | `institutional_flows` | Daily net buying and selling by foreign and domestic institutions. | Have foreign investors been buying or selling this month? |
@@ -424,6 +425,7 @@ No inputs.
 | `statement` | yes | pnl / balance_sheet / cash_flow | - |
 | `period` | no | annual / quarterly / half_year | default "annual" |
 | `years` | no | integer | 1..12; default 5 |
+| `quarters` | no | integer | period quarterly only: how many of the newest filed quarters to return ("the last 4 quarters" is quarters = 4); only three-month quarters are counted, a half-year or longer row never is, and fewer than asked come back when fewer are filed; 1..48 |
 | `basis` | no | c / s | default "c" |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
@@ -741,6 +743,13 @@ No inputs.
 | `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
 | `quarters` | no | integer | 1..12; default 4 |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
+
+### `portfolio_review`
+
+| Input | Required | Type | Note |
+|---|---|---|---|
+| `text` | no | string | the pasted list as given; this or holdings; up to 30000 chars |
+| `holdings` | no | array of object | up to 150; this or text |
 
 ### `holders`
 

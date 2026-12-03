@@ -33,6 +33,7 @@ Copy any of these into your assistant once eqdoc is connected. They ask for fact
 ## Filings & management
 
 - Which Ministry of Defence orders were won in the last six months, and by whom? (`order_wins`)
+- Defence orders this week as a share of sales. (`order_book`)
 - Line up BEL's orders and results against its price over the last three months. (`event_timeline`)
 - What has Infosys announced in the last three months? (`filings`)
 - What did L&T say about its order pipeline in its last call? (`search_filings`)
@@ -54,6 +55,7 @@ Copy any of these into your assistant once eqdoc is connected. They ask for fact
 ## Ownership & deals
 
 - How has the promoter holding in Adani Ports changed this year? (`shareholding`)
+- Here are my holdings: Reliance 50, HDFC Bank 120, Infosys 80. Check this. (`portfolio_review`)
 - Which companies does LIC hold more than 5% of? (`holders`)
 - Were there any block deals in Zomato this month? (`deals`)
 - Have foreign investors been buying or selling this month? (`institutional_flows`)
@@ -74,7 +76,7 @@ Copy any of these into your assistant once eqdoc is connected. They ask for fact
 - Why did Tata Steel fall yesterday: was it news or the sector? (`what_moved`)
 - Which stocks gained the most at yesterday's close? (`market_movers`)
 - How broad was yesterday's market: how many stocks advanced and declined? (`market_breadth`)
-- Which sectors did best over the last month? (`sector_moves`)
+- Which sector did best this month? (`sector_moves`)
 - What are the global cues right now: US markets, Brent and GIFT Nifty? (`global_cues`)
 - Where did the Nifty, Sensex and Bank Nifty close? (`indices`)
 - How has the Nifty Bank done this year, and how far is it from its high? (`index_detail`)

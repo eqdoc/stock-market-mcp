@@ -2,7 +2,7 @@
 
 [![eqdoc MCP connector on Glama](https://glama.ai/mcp/connectors/io.github.eqdoc/stock-market-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.eqdoc/stock-market-mcp) [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.eqdoc%2Fstock--market--mcp-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.eqdoc/stock-market-mcp)
 
-Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to data on about 5,700 companies listed on India's NSE and BSE: financial statements as filed, shareholding, exchange filings and earnings calls, technical indicators, market-wide screens and signal backtests. 85 tools, read-only, every figure dated.
+Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to data on about 5,700 companies listed on India's NSE and BSE: financial statements as filed, shareholding, exchange filings and earnings calls, technical indicators, market-wide screens and signal backtests. 86 tools, read-only, every figure dated.
 
 - **Server URL:** `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP, OAuth sign-in)
 - **Setup page:** https://eqdoc.com/mcp
@@ -123,7 +123,7 @@ A client that only speaks stdio: `npx mcp-remote https://mcp.eqdoc.com/mcp`. It 
 
 More in [`examples/prompts.md`](examples/prompts.md).
 
-## Tools (85)
+## Tools (86)
 
 The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS.md).
 
@@ -188,6 +188,7 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 | Tool | What it does | Example question |
 |---|---|---|
 | `shareholding` | Who owns the company: promoter, foreign, domestic institution and public holdings by quarter, with pledges. | How has the promoter holding in Adani Ports changed this year? |
+| `portfolio_review` | A pasted list of holdings reviewed as a portfolio: value, weights, sector mix, concentration and every row left out. | Here are my holdings: Reliance 50, HDFC Bank 120, Infosys 80. Check this. |
 | `holders` | Find a named shareholder and every company they hold. | Which companies does LIC hold more than 5% of? |
 | `deals` | Bulk and block deals reported to the exchanges, for one company or the whole market; csv gives every deal in the window. | Were there any block deals in Zomato this month? |
 | `institutional_flows` | Daily net buying and selling by foreign and domestic institutions. | Have foreign investors been buying or selling this month? |
@@ -210,7 +211,7 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 | `what_moved` | What else was true on the day a share moved: its move, anything filed that day, how its sector moved and what institutions did. | Why did Tata Steel fall yesterday: was it news or the sector? |
 | `market_movers` | The biggest gainers or losers in the whole market at the last close. | Which stocks gained the most at yesterday's close? |
 | `market_breadth` | How many companies rose, fell or closed at a 52-week high or low at the last close, and how many sit above their moving averages. | How broad was yesterday's market: how many stocks advanced and declined? |
-| `sector_moves` | How each sector moved at the last close, or over a week, a month or three months. | Which sectors did best over the last month? |
+| `sector_moves` | How each sector moved at the last close, or over a week, the month so far, last month, three months, the year so far or a year. | Which sector did best this month? |
 | `global_cues` | The latest reading of the global cues, taken three times a weekday: GIFT Nifty, US and Asian indices, Brent, gold, silver, the rupee, each dated. | What are the global cues right now: US markets, Brent and GIFT Nifty? |
 | `indices` | NSE and BSE index levels at the last close, and India VIX. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time. | Where did the Nifty, Sensex and Bank Nifty close? |
 | `index_detail` | One index in detail: level, returns over several periods, 52-week range, all-time high, valuation and its place in its own history. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time. | How has the Nifty Bank done this year, and how far is it from its high? |

@@ -44,7 +44,7 @@ Example output (trimmed):
 
 One company's filed statements, annual or quarterly (quarterly is profit and loss only), consolidated (c) or standalone (s), in its own layout (a bank's, lender's or insurer's has no raw-material, inventory or EBITDA line); annual P&L rows add EBITDA and margin. ₹ crore, per-share in Rs; EPS restated for later splits and bonuses. A six-month period filed for a quarter is marked quarter_not_on_record, with its own figures. Balance sheet also at the half-year (period half_year: 30 September for a March year end, 30 June for December): rows carry period end and periodMonths 6, never a year end; net debt from that row alone; a company with no half-year statement gets its annual rows with a note. format csv returns a private CSV download link.
 
-- **Inputs**: `symbol`: string (up to 20 chars); `statement`: pnl | balance_sheet | cash_flow; `period` (optional): annual | quarterly | half_year, default "annual"; `years` (optional): integer (1..12), default 5; `basis` (optional): c | s, default "c"; `format` (optional): json | csv, default "json"
+- **Inputs**: `symbol`: string (up to 20 chars); `statement`: pnl | balance_sheet | cash_flow; `period` (optional): annual | quarterly | half_year, default "annual"; `years` (optional): integer (1..12), default 5; `quarters` (optional): integer (1..48); `basis` (optional): c | s, default "c"; `format` (optional): json | csv, default "json"
 - **Limits**: counts against the 500 data calls a day; format csv also counts against 30 downloads a day
 
 Example call:
@@ -171,6 +171,25 @@ Example output (trimmed):
 
 ```json
 { "mode": "market", "as_of": "2026-12-02", "window": { "from": "2026-11-09", "to": "2026-12-02", "weeks": 4 }, "filters": { "theme": "defence", "sector": null, "min_pct_of_sales": null, "sort": "pct_of_sales" }, "totals": { "orders_count": 1, "new_orders_count": 1, "companies_count": 1, "disclosed_value_cr": 909, "band_orders_count": 0, "undisclosed_orders_count": 0 }, "themes": [ { "slug": "defence", "name": "Defence", "companies_count": 1, "orders_count": 1, "disclosed_value_cr": 909, "median_pct_of_sales": 3.29 } ], "companies": [ { "symbol": "BEL", "name": "Bharat Electronics Ltd", "themes": [ "defence" ], "orders_count": 1, "disclosed_value_cr": 909, "pct_of_sales": 3.29, "orders": [ { "filed_on": "2026-11-06", "filed_at": "2026-11-06 22:52:44", "client": "undisclosed", "value_cr": 909, "filing_url": "https://eqdoc.com/filing/bel-orders-043c659c0da0#page=2", "pdf_url": "https://eqdoc.com/pdf/ann/7501869.pdf#page=2", "page": 2, "quote": "…" } ] } ] }
+```
+
+### `portfolio_review`
+
+Review a pasted list of holdings as a portfolio. Send `text` (as the reader gave it, up to 30,000 characters) or `holdings` (up to 150). Each row is valued at the price given, else the latest close (dated). Returns weights, sector mix, concentration, the total, and `left_out` naming every row not valued and why. A text that is no holdings list returns status not_holdings. Facts only; nothing is saved.
+
+- **Inputs**: `text` (optional): string (up to 30000 chars); `holdings` (optional): array of object
+- **Limits**: counts against the 500 data calls a day
+
+Example call:
+
+```json
+{"name":"portfolio_review","arguments":{"text":"Reliance 50\nTCS 25\nITC 300"}}
+```
+
+Example output (trimmed):
+
+```json
+{ "status": "ok", "rows_read": 3, "valued_holdings": 3, "latest_close_date": "2026-12-02", "total_value_inr": 168330, "total_value": "₹1.68 lakh", "holdings": [ { "symbol": "RELIANCE", "name": "Reliance Industries", "qty": 50, "price": 1430, "price_source": "latest_close", "price_date": "2026-12-02", "value_inr": 71500, "weight_pct": 42.48, "sector": "Energy" } ], "sector_mix": [ { "sector": "Energy", "weight_pct": 42.48, "holdings": 1 } ], "concentration": { "largest_holding": "Reliance Industries", "largest_holding_pct": 42.48, "top3_pct": 100, "top5_pct": 100, "largest_sector": "Energy", "largest_sector_pct": 42.48, "herfindahl_index": 0.3, "effective_holdings": 3.3 }, "left_out": [], "save": "Nothing was saved. To keep these holdings, add them to your Portfolio at https://eqdoc.com/portfolio." }
 ```
 
 ### `event_timeline`
