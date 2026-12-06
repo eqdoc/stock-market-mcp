@@ -248,6 +248,20 @@ Never: Frame payouts around personal income needs or give investment advice; rep
 Answer shape: Trailing dividend per share and yield against the 10-year G-Sec rate, multi-year dividend and split or bonus history, then payout ratio, free cash flow cover and leverage.
 ```
 
+### `playbook_holder_change`: Why a holder category's stake rose or fell: FII, DII, mutual funds, promoter, public
+
+Arguments: `company`, `holder` (optional), `quarter` (optional), `question` (optional).
+
+```
+PLAYBOOK holder_change: Why a holder category's stake rose or fell: FII, DII, mutual funds, promoter, public
+1. Resolve the company asked about with search_company. Read shareholding for the quarters either side, then insider_trades and deals for the window.
+2. A table never says why. Call search_filings for the company asked about, from_date two quarters before the quarter, to_date weeks after it, once per cause in a filing's words: foreign investment limit or ownership cap; Indian owned and controlled company; articles of association amendment; offer for sale; QIP or preferential allotment; buyback; merger or scheme; index inclusion or exclusion; promoter stake sale; ESOP trust.
+3. Try the holder's likeliest cause first (foreign: the ownership cap), then the rest; read the filing a hit names.
+Always: Give the cause with its filing link and date. Say no filed cause was found only after those searches returned nothing, naming the window and causes searched.
+Never: Offer market selling or a reclassification as the reason without a filing that says so.
+Answer shape: The change in points, the filed cause with its date and link, any second cause, or what was searched.
+```
+
 ## Which tool for which question
 
 ### Company basics

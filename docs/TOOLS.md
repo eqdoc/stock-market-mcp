@@ -7,7 +7,7 @@
 Find Indian listed companies (NSE/BSE) by name, ticker, BSE code (500325 is Reliance), initials (SBI) or a former name, or a close misspelling ("relaince" gives Reliance, said to be a spelling in match_note), with the larger company first ("&" and "and" match each other), and the stock indices (Nifty 50, Bank Nifty, Sensex, sector indices) by name or code. Returns up to 20 matches with symbol, name, sector and industry as eqdoc.com shows them; an index has type "index" and its code (e.g. NIF50) is what price_history takes.
 
 - **Inputs**: `query`: string (up to 80 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -26,7 +26,7 @@ Example output (trimmed):
 One company's snapshot: the latest end-of-day close with its date and the change from the close before, market cap, P/E, P/B, dividend yield and the 52-week range (each as of that close), the latest filed year's key ratios (ROE, ROCE, margins, debt to equity, interest cover, payout; a ratio that does not apply to a bank, lender or insurer is left out), sales and profit growth over the latest year and as compound annual growth over 3, 5 and 10 years, the latest year's cash flow and working capital (operating cash flow, capex, free cash flow, cash, debt, net debt, receivable, inventory and payable days, current ratio), the headcount (permanent employees as "employees", and employees plus workers, contract workers included, where there is a BRSR) with its fiscal year, its basis (standalone or consolidated, as the BRSR's reporting boundary says) and the report it was read from (null where no headcount is on record), the registered office (address, city, district, state, PIN, a separate corporate office) as the company's filings print it, for the companies whose filings have been read (null where not yet held), the company's sector as eqdoc.com shows it, and EqScore with its run date and the peer group it is ranked in (a score is not a recommendation).
 
 - **Inputs**: `symbol`: string (up to 20 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -42,10 +42,10 @@ Example output (trimmed):
 
 ### `financials`
 
-One company's filed statements, annual or quarterly (quarterly is profit and loss only), consolidated (c) or standalone (s), in its own layout (a bank's, lender's or insurer's has no raw-material, inventory or EBITDA line); annual P&L rows add EBITDA and margin. ₹ crore, per-share in Rs; EPS restated for later splits and bonuses. A six-month period filed for a quarter is marked quarter_not_on_record, with its own figures. Balance sheet also at the half-year (period half_year: 30 September for a March year end, 30 June for December): rows carry period end and periodMonths 6, never a year end; net debt from that row alone; a company with no half-year statement gets its annual rows with a note. format csv returns a private CSV download link.
+One company's filed statements, annual or quarterly (quarterly is profit and loss only), consolidated (c) or standalone (s), in its own layout (a bank's, lender's or insurer's has no raw-material, inventory or EBITDA line); annual P&L rows add EBITDA and margin. ₹ crore, per-share in Rs; EPS restated for later splits and bonuses. A six-month period filed for a quarter is marked quarter_not_on_record, with its own figures. period half_year (30 September for a March year end, 30 June for December; rows carry period end and periodMonths 6, never a year end) serves the profit and loss (the filed six-month column, else its two filed quarters summed and marked derived with from_quarters; EPS only where filed; a half with a quarter missing is named in unavailable) and the balance sheet (net debt from that row alone; a company with none gets its annual rows with a note). format csv returns a private CSV download link.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `statement`: pnl | balance_sheet | cash_flow; `period` (optional): annual | quarterly | half_year, default "annual"; `years` (optional): integer (1..12), default 5; `quarters` (optional): integer (1..48); `basis` (optional): c | s, default "c"; `format` (optional): json | csv, default "json"
-- **Limits**: counts against the 500 data calls a day; format csv also counts against 30 downloads a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -61,10 +61,10 @@ Example output (trimmed):
 
 ### `shareholding`
 
-One company's shareholding pattern by category (promoter, FII, DII, public, ...) for the latest quarters filed, in percent, with the promoter pledge where filed, and each quarter's original filing (the exchange's page for it) where eqdoc holds one. format csv returns a private download link to the quarters as a CSV file.
+One company's shareholding pattern by category (promoter, FII, DII, public, ...) for the latest quarters filed, in percent, with the promoter pledge where filed, and each quarter's original filing (the exchange's page for it) where eqdoc holds one. Why a stake changed: use prompt playbook_holder_change. format csv returns a private download link to the quarters as a CSV file.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `quarters` (optional): integer (1..12), default 4; `format` (optional): json | csv, default "json"
-- **Limits**: counts against the 500 data calls a day; format csv also counts against 30 downloads a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -83,7 +83,7 @@ Example output (trimmed):
 One company's dividends: each dividend with its ex-date, type, amount per share (on today's share count), the fiscal year it is declared for and the rule that set it, and the total by that fiscal year (a final counts in the year before the one it is paid in). States the earliest date held.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `years` (optional): integer (1..12), default 5
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -102,7 +102,7 @@ Example output (trimmed):
 Screen listed companies with conditions (e.g. "Market Capitalization > 10000 AND Return on equity > 20 AND Debt to equity < 0.5") for a ranked shortlist. Supports AND/OR/brackets, numeric (> >= < <= = != BETWEEN), IS NOT NULL / HAS VALUE, text (= != IN), strict: true (exclude missing/undisclosed fields), sort, group_by ("sector"|"industry"), universe ("all"|"psu"), pagination (limit up to 50, offset), format "csv", and point-in-time as_of (YYYY-MM-DD). Rows carry quality flags. Full grammar & flags: eqdoc://docs/screen-grammar or describe_data(topic: 'screen_grammar'); fields: describe_data(topic: 'screen_fields').
 
 - **Inputs**: `query`: string (up to 2000 chars); `limit` (optional): integer (1..50), default 15; `top_n` (optional): integer (1..50); `offset` (optional): integer (0..10000), default 0; `sort` (optional): string (up to 80 chars); `group_by` (optional): sector | industry; `per_group` (optional): integer (1..10); `universe` (optional): all | psu; `strict` (optional): boolean; `as_of` (optional): string; `format` (optional): json | csv, default "json"
-- **Limits**: counts against the 500 data calls a day; also 50 screens a day; format csv also counts against 30 downloads a day; 50 companies a call
+- **Limits**: costs 1 credit of your monthly credits; also counts against 50 screens a day; 50 companies a call
 
 Example call:
 
@@ -121,7 +121,7 @@ Example output (trimmed):
 End-of-day closing prices (with the day's traded volume for a company, where on record, and a special_session label on a Muhurat or Budget session) for one company OR one stock index (NIF50 / "NIFTY 50", Bank Nifty, Sensex, a sector index: a code or a name) between two dates (YYYY-MM-DD), or for the last `days` (default 90) up to `to` (default the latest session); at most five years per call and within the last five years. End-of-day only, never intraday. format csv returns a private download link to the closes as a CSV file.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `from` (optional): string; `to` (optional): string; `days` (optional): integer (1..1830); `format` (optional): json | csv, default "json"
-- **Limits**: counts against the 500 data calls a day; also 100 price histories a day; format csv also counts against 30 downloads a day; 5 years a call
+- **Limits**: costs 1 credit of your monthly credits; 5 years a call
 
 Example call:
 
@@ -140,7 +140,7 @@ Example output (trimmed):
 Orders and contracts listed Indian companies filed with NSE/BSE (LODR order filings, from April 2024): client, value in ₹ crore (or band/foreign currency), order type (new, amendment, extension, cancellation, l1), execution period, geography, promoter_interest, related_party, company_sales_cr, sales_fy, order_pct_of_sales, counts_as_win, page and quote. With symbol: one company's orders (default 365d, max 3y) and quarterly disclosed totals. Without symbol: market-wide orders (max 400d), filterable by client, sector, min_value_cr, min_pct_of_sales, wins_only, related_party, sorted by value or pct_of_sales (50/page via offset). Repeat filings are folded. First step of lookup; use search_filings if absent, or filings/documents(read) for one PDF. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol` (optional): string (up to 20 chars); `since` (optional): string; `until` (optional): string; `client` (optional): string (up to 80 chars); `min_value_cr` (optional): number (0..1000000); `order_type` (optional): new | amendment | extension | cancellation | l1 | other; `min_pct_of_sales` (optional): number (0..1000000); `wins_only` (optional): boolean; `related_party` (optional): yes | no | unstated; `offset` (optional): integer (0..5000); `sort` (optional): value | pct_of_sales; `sector` (optional): string (up to 60 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -159,7 +159,7 @@ Example output (trimmed):
 Weekly tracker of announced NSE/BSE order wins grouped by Monday-Sunday IST weeks, theme (defence, railways, ems, capital-goods-epc, power-td, water, roads) and SEBI sector. Plain filed facts only: weekly theme/sector roll-ups, companies ranked by pct_of_sales or disclosed value (₹ crore), band/undisclosed/L1 counts kept separate, and unitemised order filings not yet read. Each order carries filed_at, page and quote. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `weeks` (optional): integer (1..52); `theme` (optional): defence | railways | ems | capital-goods-epc | power-td | water | roads; `sector` (optional): string (up to 60 chars); `min_pct_of_sales` (optional): number (0..100000); `sort` (optional): pct_of_sales | value
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -178,7 +178,7 @@ Example output (trimmed):
 Review a pasted list of holdings as a portfolio. Send `text` (as the reader gave it, up to 30,000 characters) or `holdings` (up to 150). Each row is valued at the price given, else the latest close (dated). Returns weights, sector mix, concentration, the total, and `left_out` naming every row not valued and why. A text that is no holdings list returns status not_holdings. Facts only; nothing is saved.
 
 - **Inputs**: `text` (optional): string (up to 30000 chars); `holdings` (optional): array of object
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -197,7 +197,7 @@ Example output (trimmed):
 ONE CALL for "why did this share move" and "line up its orders, results and filings against the price": a dated list with one row for each trading day in the window that has an event or a big move. Each row: the close, the day's percent change, the Nifty 50's and the sector's median change that day, and the events that day (orders won: client, value, type, link; results; every event filed after 15:30 IST counted on the NEXT trading day; credit-rating actions; management changes; other material filings by category, never routine ones), and the flag big_move_no_filing on a move of 3 percent or more (big_move_pct) with no event behind it. Also the window's totals: the share's return against the Nifty 50's, beta and correlation, and counts per event type. It sets dated events beside dated moves and never claims a cause; a flagged day means no event is on record, not that nothing happened. Default window the last 90 days, at most 400. A filing's link can be read with documents (read), and search_filings searches the filing text. what_moved is the one-day version of this, and filing_events lists a company's recent classified filings without the price moves. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `from` (optional): string; `until` (optional): string; `days` (optional): integer (1..400); `big_move_pct` (optional): number (0.5..25)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -216,7 +216,7 @@ Example output (trimmed):
 Backtest a structured daily trading rule on historical NSE/BSE closes over up to 10 years (up to 50 symbols, an index, or a sector; omitting top tests all of them up to 50). Entry and exit rules are data (indicator comparisons or events), entered at the NEXT session's open after the signal. Returns trade count, win rate, strategy vs buy-and-hold and Nifty 50 returns, max drawdown, and up to 100 listed trades (statistics count all trades). Brokerage, taxes and slippage are NOT modelled. It is a record of what the rule did in the past, not a signal or a prediction. Full allowed indicator/event names, operators, caps and examples: MCP resource eqdoc://docs/rule-backtest-spec or describe_data(topic: 'rule_backtest_spec').
 
 - **Inputs**: `symbols` (optional): array of string, 1-50; `index` (optional): string (up to 60 chars); `sector` (optional): string (up to 60 chars); `top` (optional): integer (1..50); `entry`: object; `exit`: object; `years` (optional): number (..10); `from` (optional): string; `to` (optional): string
-- **Limits**: counts against the 500 data calls a day; also 20 rule backtests a day
+- **Limits**: costs 5 credits of your monthly credits; also counts against 20 rule backtests a day
 
 Example call:
 
@@ -232,10 +232,10 @@ Example output (trimmed):
 
 ### `filings`
 
-One company's exchange filings, results and announcements, newest first, each with its date, category and official link (NSE, BSE or eqdoc's copy). Up to 3650 days back (default 90), 50 a page: has_more is true while page 2, 3, ... follow. By default the filings that matter (results, board decisions, orders, ratings, actions, presentations); include_routine adds the routine paperwork. A filing listed here that search_filings does not find (filed minutes ago, a scan, an older document) can be read: pass its link as read; you get its text, link and date. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
+One company's exchange filings, results and announcements, newest first, each with its date, category and official link (NSE, BSE or eqdoc's copy). Up to 3650 days back (default 90, widened to 200 or 400 when 90 days hold no results filing, as for a company that reports half-yearly; the window used is given as since), 50 a page: has_more is true while page 2, 3, ... follow. By default the filings that matter (results, board decisions, orders, ratings, actions, presentations); include_routine adds the routine paperwork. A filing listed here that search_filings does not find (filed minutes ago, a scan, an older document) can be read: pass its link as read; you get its text, link and date. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
-- **Inputs**: `symbol`: string (up to 20 chars); `days` (optional): integer (1..3650), default 90; `kind` (optional): string (up to 40 chars); `page` (optional): integer (1..200), default 1; `include_routine` (optional): boolean, default false; `read` (optional): string (up to 600 chars)
-- **Limits**: counts against the 500 data calls a day; reading one filing's PDF (read) also counts against 30 downloads a day; 50 filings a page
+- **Inputs**: `symbol`: string (up to 20 chars); `days` (optional): integer (1..3650); `kind` (optional): string (up to 40 chars); `page` (optional): integer (1..200), default 1; `include_routine` (optional): boolean, default false; `read` (optional): string (up to 600 chars)
+- **Limits**: costs 1 credit of your monthly credits; 50 filings a page
 
 Example call:
 
@@ -254,7 +254,7 @@ Example output (trimmed):
 Search the text of annual reports, results, concall transcripts and exchange filings, for one company or all. Returns up to 8 passages, each with the document, its page where known, its date and its link. Ranking is by relevance, so an older filing can outrank the latest one; from_date and to_date (filing dates, YYYY-MM-DD, to_date inclusive, applied inside the search) bound a period such as 'the last N months', 'this year', 'the latest quarter' or 'Q2 FY27', and sort 'newest' lists the most recent first. With no date window the passages can come from older filings. It is the second step of the look-up, after eqdoc's tables. A listed filing it does not find can be read as one PDF with the read argument of filings or documents. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `query`: string (up to 300 chars); `symbol` (optional): string (up to 20 chars); `limit` (optional): integer (1..8), default 5; `from_date` (optional): string; `to_date` (optional): string; `sort` (optional): relevance | newest, default "relevance"
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 5 credits of your monthly credits
 
 Example call:
 
@@ -273,7 +273,7 @@ Example output (trimmed):
 What a company's management said: summaries of its earnings calls (call_summaries), the promises made in calls and reports with eqdoc's verdict on each (promises), or the said-and-done record of promises kept and missed (said_and_done). track_record grades promises across all companies, with the quoted words that settled each verdict. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `kind` (optional): call_summaries | promises | said_and_done, default "call_summaries"
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -292,7 +292,7 @@ Example output (trimmed):
 Corporate actions. For one company (symbol): its dividends (per share on today's share count, with dates), share actions (splits, bonuses, consolidations) with their ex-dates and ratios, and its buybacks, rights issues and mergers or demergers, each with its ex-date, record date where held, the action as filed, and the ratio or amount where held. Up to 10 years back. For the market (upcoming_days with no symbol): the ex-dates in the next N days (default 14, at most 60), soonest first, one row per company and action with its ex-date, record date, action as filed and amount or terms, optionally narrowed by types (dividend, split, bonus, rights, buyback, income, merger, spinoff); 100 rows a page: offset pages on, from next_offset until it is null; count is the true number in the window, as_of the date it is read, latest_ex_date_held the newest ex-date on record. An empty window says that no ex-date in it is on record. With a symbol and upcoming_days, only that company's coming ex-dates. results_calendar has results dates, and catalyst_calendar one company's board meetings, general meetings and ex-dates together. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol` (optional): string (up to 20 chars); `years` (optional): integer (1..10), default 5; `upcoming_days` (optional): integer (1..60); `types` (optional): array of string; `offset` (optional): integer (0..5000), default 0
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -311,7 +311,7 @@ Example output (trimmed):
 Upcoming results dates (board meetings to consider results) over the next days, for the market or one company. Up to 60 days ahead. A market-wide window lists companies by date, then by market cap, largest first (those with no market cap on record last), 50 a page: count is every company in the window, by_date gives the count of each day, and truncated is true while more pages remain. min_mcap_cr keeps only companies at or above that market cap. For one company with no meeting on record, the answer says so and gives its last results date. catalyst_calendar adds general meetings and ex-dates for one company, and corporate_actions with upcoming_days lists the market's coming ex-dates.
 
 - **Inputs**: `days` (optional): integer (1..60), default 14; `symbol` (optional): string (up to 20 chars); `page` (optional): integer (1..200), default 1; `page_size` (optional): integer (10..100), default 50; `min_mcap_cr` (optional): number (0..10000000)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -330,7 +330,7 @@ Example output (trimmed):
 One company's listed peers (eqdoc's peer set, by business), each with its market cap and key figures (P/E, P/B, ROE, ROCE, operating margin, sales and profit growth), and the company's own beside them.
 
 - **Inputs**: `symbol`: string (up to 20 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -349,7 +349,7 @@ Example output (trimmed):
 Two to six companies side by side: each one's end-of-day snapshot, key ratios, growth (latest year; 3, 5, 10-year CAGR), latest-year cash flow and working capital, EqScore; per year (years, default 3): revenue, EBITDA, margin, net debt. P/E is eqdoc.com's: market cap over the latest four quarters' profit.
 
 - **Inputs**: `symbols`: array of string, 2-6; `years` (optional): integer (1..5), default 3
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -368,7 +368,7 @@ Example output (trimmed):
 One company's business segments: revenue and result (profit) per segment, with each segment's margin and share of revenue, per year as filed. Up to 5 years.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `years` (optional): integer (1..5), default 3
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -387,7 +387,7 @@ Example output (trimmed):
 What changed in a company's latest quarter: revenue, profit and margins against the same quarter a year ago and the quarter before, with the reasons eqdoc reads from the filing. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol`: string (up to 20 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -406,7 +406,7 @@ Example output (trimmed):
 Named shareholders across companies, from the latest shareholding filings: search a holder by name (query), or list one holder's holdings by the holder_id a search returned. Give one of the two: query or holder_id. At most 50 rows.
 
 - **Inputs**: `query` (optional): string (up to 80 chars); `holder_id` (optional): string (up to 120 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -425,7 +425,7 @@ Example output (trimmed):
 Bulk and block deals as filed with the exchanges, each trade listed once (a trade filed as both block and bulk is one, shown as a block): for one company, or the whole market when no symbol is given. Newest session first, largest value first within a session; up to 90 days back. JSON: 50 a page (page), with the count in the window; format csv holds EVERY deal in the window. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol` (optional): string (up to 20 chars); `days` (optional): integer (1..90), default 30; `page` (optional): integer (1..500), default 1; `format` (optional): json | csv, default "json"
-- **Limits**: counts against the 500 data calls a day; format csv also counts against 30 downloads a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -444,7 +444,7 @@ Example output (trimmed):
 One company's credit ratings as disclosed: agency, instrument, rating, outlook and date, newest first. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol`: string (up to 20 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -463,7 +463,7 @@ Example output (trimmed):
 The companies in a sector or industry (eqdoc's classification) with their key figures, largest first, each with its latest close and day change and the date they are as of. Give a sector (a name or slug from list_sectors, e.g. Financial Services; a sector alone is enough), an industry (e.g. Insurance, Oil, Cement & Cement Products), or both. Names are read the way people write them: "&" and "and", plurals, a trailing "sector", and common aliases such as Oil Gas and Consumable Fuels, Health Care, Financials. A name it still cannot place is refused with the three closest valid names. At most 50.
 
 - **Inputs**: `sector` (optional): string (up to 80 chars); `industry` (optional): string (up to 80 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -482,7 +482,7 @@ Example output (trimmed):
 Foreign (FII/FPI) and domestic institutional (DII) net buying and selling in the cash market, the latest N sessions newest first (default 20, up to 60), as published, with the month to date and the current streak. With detail true, the fuller flows read: the week's cash and derivatives sums, FII index and stock futures and options by session, the FII open index-futures position and open interest by index, NSDL's confirmed FPI figure, which sectors foreign money moved into, and plain-language readings of these numbers.
 
 - **Inputs**: `days` (optional): integer (1..60), default 20; `detail` (optional): boolean, default false
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -501,7 +501,7 @@ Example output (trimmed):
 RBI policy rates and their history (policy_rates); how an index or a stock moved after past rate changes (rate_reaction); an equity index against a fixed deposit over a period (equity_vs_fd); the official INR reference rate (FBIL) against the dollar, euro, pound, yen, dirham, rupiah and rouble, newest, on a date or over a window (fx_rates); or India's CPI and WPI inflation, monthly, with the month, its status, the day it was released and its base year (inflation). A reference rate carries its own date, never today's: FBIL's public feed runs about a week behind, and the answer says which day it is for. An inflation month that is not yet released is answered with the newest released month and its release date, never as this month.
 
 - **Inputs**: `kind`: policy_rates | rate_reaction | equity_vs_fd | fx_rates | inflation; `series` (optional): array of string; `since` (optional): string; `instrument` (optional): string (up to 40 chars); `from` (optional): string; `to` (optional): string; `currency` (optional): value; `date` (optional): string; `limit` (optional): integer (1..400); `measure` (optional): cpi | wpi; `inflation_series` (optional): string (up to 60 chars); `sector` (optional): combined | rural | urban; `month` (optional): string; `months` (optional): integer (1..240)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -520,7 +520,7 @@ Example output (trimmed):
 Operating figures a company states in its own investor presentations, earnings-call transcripts, results releases and annual reports, which its financial statements leave out: order book and order inflow, assets under management, disbursements, gross and net NPA (stage 3), provision coverage, capital adequacy, ROA and ROE as reported, cash, net cash or net debt, borrowings, dividend per share, capacity and its use. Each with its period, filing date, document link, page and the quoted words, earlier periods, and stale: true when the company has filed something newer. This is the first step of the look-up (eqdoc's tables); search_filings is the next step when it is empty for the company or figure. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `kpis` (optional): array of string
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -539,7 +539,7 @@ Example output (trimmed):
 One company's EqScore (0-100, against its own sector) with every check behind it: the check, its value, its weight, its verdict, the rank in its sector, and the run date; the headlines behind the news part of the score, each with the day it was filed (`filed`, null where no filing matched) and its points, newest first; and `results`, the period the checks were read on (FY2026, or a quarter) and the day those results were filed. A score is not a recommendation.
 
 - **Inputs**: `symbol`: string (up to 20 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -558,7 +558,7 @@ Example output (trimmed):
 One company's documents across every year eqdoc holds: annual reports, investor presentations, earnings-call transcripts and credit rating rationales. Each with its title, kind, fiscal year, date and a public link to the PDF (eqdoc's copy, NSE or BSE), newest first, at most 50. Up to 15 years back. To read ONE of them (a filing that is listed but not found by search_filings: filed minutes ago, a scan, an older document) pass its link as read: the PDF is read through eqdoc (its copy, or NSE; BSE links come back with their date, not opened), answered with the link and date. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `kind` (optional): annual_report | presentation | transcript | rating | all, default "all"; `years` (optional): integer (1..15), default 5; `read` (optional): string (up to 600 chars)
-- **Limits**: counts against the 500 data calls a day; reading one filing's PDF (read) also counts against 30 downloads a day; 50 documents a call
+- **Limits**: costs 1 credit of your monthly credits; 50 documents a call
 
 Example call:
 
@@ -577,7 +577,7 @@ Example output (trimmed):
 One company's eqdoc Excel workbook (the same file as the Download button on eqdoc.com): snapshot, profit and loss, balance sheet, cash flow, quarterly results, shareholding and dividends, with the ratios as formulas. Returns a private download link (valid 15 minutes, for you alone). Consolidated (c) or standalone (s), up to 12 years. Counts against 30 downloads a day.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `basis` (optional): c | s; `years` (optional): integer (1..12), default 12
-- **Limits**: counts against the 500 data calls a day; also 30 downloads a day; the link lasts 15 minutes
+- **Limits**: costs 5 credits of your monthly credits; the link lasts 15 minutes
 
 Example call:
 
@@ -596,7 +596,7 @@ Example output (trimmed):
 What eqdoc's data holds and how to ask for it. Pass a dataset name for its columns, metrics, units, as-of rule and known traps; 'sectors' for the exact sector, industry and kind labels to use in a spec; 'indices' for index codes and names (a spec accepts either); nothing for the list of datasets. A dataset marked not_yet_queryable cannot be asked yet; its figures are not on record. It lists the exact names, units and definitions analyze accepts. End-of-day datasets only on eqdoc MCP.
 
 - **Inputs**: `topic` (optional): string (up to 60 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -615,7 +615,7 @@ Example output (trimmed):
 Cross-company, time-series and aggregate analysis over EOD datasets via top-level SPEC: {version:2, universe, columns, filter?, rank?, limit?, aggregate?, output?, series?, exclude_low_base?, compact?, validate_only?}. Use compact:true on screens (~75% smaller). No default floors. JSON <=200 rows; for a whole index or a long list ask once with format csv: up to 6000, with up to 800 named symbols. 100/day (validate_only & refusals free). DSL: describe_data('analyze_spec').
 
 - **Inputs**: `version` (optional): value; `universe` (optional): value; `columns` (optional): value; `filter` (optional): value; `rank` (optional): value; `limit` (optional): integer (1..200); `aggregate` (optional): value; `output` (optional): rows | aggregate | series; `series` (optional): value; `exclude_low_base` (optional): boolean; `compact` (optional): boolean; `validate_only` (optional): boolean; `format` (optional): json | csv, default "json"
-- **Limits**: counts against the 500 data calls a day; also 100 analyses a day; format csv also counts against 30 downloads a day; up to 200 rows a call, the total that passed in universe.matching; 25 seconds a call
+- **Limits**: costs 3 credits of your monthly credits; also counts against 100 analyses a day; up to 200 rows a call, the total that passed in universe.matching; 25 seconds a call
 
 Example call:
 
@@ -634,7 +634,7 @@ Example output (trimmed):
 The chart patterns and indicator signals eqdoc's nightly scan found on one company in the last five sessions (candlesticks, moving-average crosses, breakouts, MACD, RSI and the like), each with the date it formed, its side and a confidence of 0 to 3, and for each pattern seen on that share in the last three years how often the price went the pattern's way and the average move 5 and 21 sessions later. Also chart_patterns: the head-and-shoulders, double top and bottom, triangle, wedge, flag, pennant and cup-and-handle shapes found on the company's settled daily and weekly bars, each with its points and lines (what a chart draws) and its state: forming, confirmed or failed.
 
 - **Inputs**: `symbol`: string (up to 20 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -653,7 +653,7 @@ Example output (trimmed):
 Historical track record of chart patterns and indicator signals (entered at the next session's open), with 4 modes: (1) which stock in a group has the best record for a pattern: pattern + index or sector (no symbol) ranks every member on its own record (hit rate at horizon, default 5 sessions, and 1/5/10/21-session median moves; members with <10 outcomes listed separately); (2) symbol + family ('candlestick'|'chartpattern'|'indicator', no pattern): ranks all patterns of that family for the company; (3) pattern + symbol: ~5-year company record with every dated formation and outcome; (4) symbol only: ranks that company's patterns (min 5 outcomes), or pattern only: market-wide hit rate and 1/5/10/21-session median moves (and vs Nifty 50). Pattern names are in words ('bullish engulfing', 'hammer', 'MACD bullish cross', 'supertrend buy'). For date-range backtests with Nifty excess and yearly breakdown, see signal_backtest.
 
 - **Inputs**: `pattern` (optional): string (up to 60 chars); `symbol` (optional): string (up to 20 chars); `index` (optional): string; `sector` (optional): string; `family` (optional): candlestick | chartpattern | indicator; `horizon` (optional): 1 | 5 | 10 | 21
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -672,7 +672,7 @@ Example output (trimmed):
 One company's or index's technical indicators as of its last settled close: RSI 14, the 20-, 50-, 100- and 200-day simple and the 20-, 50- and 200-day exponential averages, golden and death cross dates in the last year, MACD, Supertrend, Bollinger Bands, ADX, On-Balance Volume, ATR 14, support and resistance levels, Fibonacci retracement levels, trendlines, and the 52-week and all-time highs and lows with the distance from each, the candlestick shapes (twenty curated patterns) that completed in the last five sessions, each dated, plus a plain sentence stating each value. Indices work too (Nifty 50, Bank Nifty, Sensex). Every field named *_pct_from_close is (level - close) / close x 100: positive when the level is above the close. Optional: timeframe (daily, weekly, monthly) and the Fibonacci anchors (fib_from/fib_to, fib_window, fib_basis). A figure that needs more history than is on record is null with its reason.
 
 - **Inputs**: `symbol`: string; `timeframe` (optional): daily | weekly | monthly; `fib_from` (optional): string; `fib_to` (optional): string; `fib_window` (optional): 52w | 120s | ytd; `fib_basis` (optional): session_high_low | close
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -691,7 +691,7 @@ Example output (trimmed):
 Screen an index, sector, or the market (all liquid names for Supertrend/SMA/RSI; top 250 by market cap otherwise) on ONE technical condition at the latest settled session: SMA position (sma_days), 50/200 golden or death cross (sessions), RSI 14 (threshold), near 52-week high/low (threshold %), volume spike vs 20-day average (threshold x), or daily Supertrend (10,3) position/flip (sessions, default 1). Returns up to 25 matches, counts, and excluded companies with reasons. For scanned chart signals see signal_screen; for multi-condition screens see indicator_screen.
 
 - **Inputs**: `condition`: above_sma | below_sma | golden_cross | death_cross | rsi_above | rsi_below | near_52w_high | near_52w_low | volume_spike | above_supertrend | below_supertrend | supertrend_flip_up | supertrend_flip_down; `index` (optional): string; `sector` (optional): string; `sma_days` (optional): 20 | 50 | 100 | 200; `sessions` (optional): integer (1..60); `threshold` (optional): number (0..1000)
-- **Limits**: counts against the 500 data calls a day; also 50 screens a day; 25 companies a call
+- **Limits**: costs 3 credits of your monthly credits; also counts against 50 screens a day; 25 companies a call
 
 Example call:
 
@@ -710,7 +710,7 @@ Example output (trimmed):
 Companies where eqdoc's nightly chart-signal scan found a named signal on a date or within the last N sessions (default: latest). Returns match count, scan as-of session, scan coverage (liquid or all scanned names; NOT every listed company), and up to 50 rows by market cap (symbol, name, formed date, close, side, confidence 0-3). Covers 103 signals/patterns (candlesticks, indicator crosses, Supertrend/MACD/Ichimoku/OBV/PSAR, head & shoulders, double top/bottom, triangles, wedges, flags, cup & handle with forming/confirmed/failed state). Pass signal in words/alias (e.g. 'Supertrend flip up', 'MACD bullish cross', 'bullish engulfing'), or family 'chartpattern' for all daily/weekly chart patterns in one call. Optional index, sector, side, state, min_market_cap_cr. Full signal list: describe_data(topic: 'signals').
 
 - **Inputs**: `signal` (optional): string (up to 80 chars); `family` (optional): chartpattern; `date` (optional): string; `sessions` (optional): integer (1..20); `side` (optional): bull | bear | neutral; `state` (optional): forming | confirmed | failed; `liquid` (optional): liquid | all; `candles` (optional): curated | all; `index` (optional): string; `sector` (optional): string; `min_market_cap_cr` (optional): number (0..10000000); `limit` (optional): integer (1..50), default 50
-- **Limits**: counts against the 500 data calls a day; also 50 screens a day; 50 companies a call
+- **Limits**: costs 3 credits of your monthly credits; also counts against 50 screens a day; 50 companies a call
 
 Example call:
 
@@ -729,7 +729,7 @@ Example output (trimmed):
 Screen the market or up to 100 symbols on 1-5 daily indicator conditions joined by and/or (e.g. RSI < 30, ADX > 25 AND close > sma200, MACD crossing macd_signal within 3 sessions). Condition: { left, op (<, <=, >, >=, between, crosses_above, crosses_below), right, right_high?, within_sessions? (1-20) } with indicator names ('close', 'rsi', 'adx', 'macd', 'sma200', 'supertrend', 'bollinger_upper', 'atr', ...) or { indicator, params, output }. Optional symbols, index, sector, min_market_cap_cr, liquid, compact. Full list: describe_data('signals').
 
 - **Inputs**: `conditions`: array of object, 1-5; `combine` (optional): and | or; `date` (optional): string; `symbols` (optional): array of string, 1-100; `index` (optional): string; `sector` (optional): string; `min_market_cap_cr` (optional): number (0..10000000); `liquid` (optional): liquid | all; `compact` (optional): boolean; `limit` (optional): integer (1..100)
-- **Limits**: counts against the 500 data calls a day; also 50 screens a day; 50 companies a call
+- **Limits**: costs 3 credits of your monthly credits; also counts against 50 screens a day; 50 companies a call
 
 Example call:
 
@@ -748,7 +748,7 @@ Example output (trimmed):
 Historical performance of a scanned chart signal or pattern over a date range (default 5 years) at a horizon of 1, 5, 10, 21 sessions. Returns n, companies, win rate, mean/median return, excess over Nifty 50, worst/best, year-by-year table, and chart-pattern target-hit rate. ONE COMPANY: give symbol to get dated `occurrences` (entry, 5/21-session return, Nifty excess, target/stop result; also included for any group with <=60 signals). Optional index, sector, min/max market cap, side, liquid. REFUSES below 30 signals for aggregate rates. Survivorship is handled (delisted names included); costs, slippage and taxes are NOT modelled; adjacent-day signals overlap.
 
 - **Inputs**: `signal`: string (up to 80 chars); `symbol` (optional): string (up to 20 chars); `side` (optional): bull | bear | neutral; `horizon` (optional): 1 | 5 | 10 | 21, default 5; `from` (optional): string; `to` (optional): string; `index` (optional): string; `sector` (optional): string; `min_market_cap_cr` (optional): number (0..10000000); `max_market_cap_cr` (optional): number (0..10000000); `liquid` (optional): liquid | all
-- **Limits**: counts against the 500 data calls a day; also 50 screens a day
+- **Limits**: costs 5 credits of your monthly credits; also counts against 50 screens a day
 
 Example call:
 
@@ -767,7 +767,7 @@ Example output (trimmed):
 One company's delivery percentage and price band from the exchange's daily delivery file: for each session in the window the share of traded shares that were delivered (with the delivered and traded quantity), the latest session on record, and the price band the exchange has set (a percent, or 'No price band'). days is the number of the newest SESSIONS on record to read (default 30, at most 400; the newest 60 are listed); a Muhurat or Budget session is labelled special_session where the exchange published delivery for it and named in special_sessions_without_delivery where it did not. A stock in the exchange's BE or BZ series (trade for trade) has no delivery figure published: deliv_pct is null and no_delivery_reason says so. It is the share of traded volume that was delivered, and nothing else: it does not say who bought or sold, and says nothing about what the price will do.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `days` (optional): integer (1..400), default 30
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -786,7 +786,7 @@ Example output (trimmed):
 A ranked screen of every listed company's prices on the latest settled session: who closed at a new 52-week high or low, or the biggest gainers or losers over 1 day, 1 week, 1, 3 or 6 months, the year to date or 1 year, optionally within a market-cap band (large = the 100 largest, mid = 101st to 250th, small = the rest), within an index's members, or among futures-and-options shares only. Each row gives the close, the move and the dates it runs between, the market cap and band. Up to 50 companies. Top gainers and losers rank companies with a market cap of at least ₹500 crore by default (the same list as market_movers and the home page) and the result states that floor; min_market_cap_cr 0, or another floor, lists all companies, small caps or a lower floor. A one-day screen gives sessions_between and a session_note when a weekday between the two dates was a market holiday. It is a record of past moves, not a pick; one company's own prices are in price_change and technicals.
 
 - **Inputs**: `screen`: 52w_high | 52w_low | gainers | losers; `period` (optional): 1d | 1w | 1m | 3m | 6m | 1y | ytd; `band` (optional): large | mid | small | all, default "all"; `index` (optional): string; `min_market_cap_cr` (optional): number (0..10000000); `within_pct` (optional): number (0..100); `segment` (optional): fno; `limit` (optional): integer (1..50), default 10
-- **Limits**: counts against the 500 data calls a day; also 50 screens a day; 50 companies a call
+- **Limits**: costs 1 credit of your monthly credits; also counts against 50 screens a day; 50 companies a call
 
 Example call:
 
@@ -805,7 +805,7 @@ Example output (trimmed):
 How any stock or index moved over any window you name, computed from the daily closing prices: the start and end closes with their dates, the change in points or rupees and in percent (price only, dividends excluded), the highest and lowest close with their dates, the maximum drawdown, annualised volatility, how many sessions rose and fell, and the best and worst session. instrument: an index in words (Nifty 50, Bank Nifty, Sensex, India VIX) or a company (symbol or name). Window: period as a person says it ('1 week', '5 sessions', '3 months', '1 year', 'ytd', 'this financial year', 'FY2025', 'calendar 2025'), or from (and optionally to) as YYYY-MM-DD. compare_to adds a second instrument over the same dates with the difference and the first one's beta against it. drawdowns_at_least_pct lists every fall of at least that percent from a peak. A window longer than the data is clipped to the first close on record, and says so. price_history has the day-by-day closes. A record of what happened, not a view of what follows.
 
 - **Inputs**: `instrument`: string (up to 60 chars); `period` (optional): string (up to 40 chars); `from` (optional): string; `to` (optional): string; `compare_to` (optional): string (up to 60 chars); `drawdowns_at_least_pct` (optional): number (1..100); `drawdowns_from` (optional): string
-- **Limits**: counts against the 500 data calls a day; also 100 price histories a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -824,7 +824,7 @@ Example output (trimmed):
 Where a company's valuation sits against its own past: today's P/E against every past session (the share of days it was cheaper, over 1 year, 3 years and all history, with the 3-year and the 5-year median), and P/E and P/B by March year with the range and median. Give one symbol, or up to 8 in symbols for a peer comparison in one call (each with today's P/E, its 3-year and 5-year median and its range). For a sector, industry or index give sector or index instead: the median P/E of its largest members now, and the median of their own 5-year median P/Es (no P/E series over time is held for a group; the exchange publishes an index's P/E only from 12 Jan 2026).
 
 - **Inputs**: `symbol` (optional): string (up to 20 chars); `symbols` (optional): array of string, 1-8; `sector` (optional): string (up to 80 chars); `index` (optional): string (up to 60 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -843,7 +843,7 @@ Example output (trimmed):
 eqdoc's own definition of a finance term, in the words of the definitions behind its screener and stock pages: 'ROCE', 'P/E', 'gross NPA', 'delivery percentage', 'price band', 'promoter pledge'. For a question naming two terms ('ROE vs ROCE') each is defined from its own text. Gives the definition, the formula eqdoc uses for a ratio (what is divided by what, which profit, how a base is averaged and when the ratio is withheld), the unit, the period it is read over and related terms; found false when eqdoc holds no definition. It holds no figure of a company.
 
 - **Inputs**: `term`: string (up to 200 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -862,7 +862,7 @@ Example output (trimmed):
 eqdoc's teaching notes for explaining a market concept: technical analysis (chart types, candlesticks and chart patterns, RSI, MACD, moving averages, Bollinger Bands, support and resistance, trend, volume, stop-losses) and the Research Analyst syllabus (financial statements and ratios, DuPont, valuation and DCF, multiples, corporate actions, returns, risk, beta, behavioural biases). Returns the matching notes, which teach and describe and give no advice. They carry no company figures; the data tools do.
 
 - **Inputs**: `query`: string (up to 300 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -881,7 +881,7 @@ Example output (trimmed):
 eqdoc's stored, dated articles on how the Indian securities market works for a beginner: what a share is, demat and trading accounts, KYC, how to buy a share, applying for an IPO (ASBA and UPI), settlement (T+1), charges and taxes, brokers vs exchanges vs depositories, SEBI, Sensex and Nifty, dividends, splits and bonus issues. Each article carries its body, the official source and link, the source's own date and the day it was read. A rate, time or limit that no article states is 'not on record'. Searches eqdoc's own articles only, never the web. Not for any company's figures.
 
 - **Inputs**: `query`: string (up to 300 chars); `limit` (optional): integer (1..3), default 2
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -900,7 +900,7 @@ Example output (trimmed):
 How to judge a company in a given industry: what drives its performance, the figures that matter, the red flags and the checks eqdoc scores it on. For 'what drives cement company performance', 'how do I evaluate hospital stocks'. With no sector it lists the industries a guide exists for and their names. The benchmark ranges in a guide are general rules of thumb, not a company's filed figure.
 
 - **Inputs**: `sector` (optional): string (up to 80 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -919,7 +919,7 @@ Example output (trimmed):
 The sectors eqdoc classifies listed companies into, with their names and company counts, for finding the exact sector name to ask other tools about.
 
 - **Inputs**: none
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -938,7 +938,7 @@ Example output (trimmed):
 The EqScore members of one scoring sector, best first: symbol, score out of 100, rank in the sector, the drivers and the date the scores were computed. For 'which company scores highest in banks'. With no sector it lists the scoring sectors, each with its average and median EqScore, and ranks the sectors by average score (for 'which sector has the highest average EqScore'). EqScore sectors are scoring groups (banks, nbfc, pharmaceutical ...), not the site's sector names. A score ranks a company against its own sector's checks; it is not a recommendation.
 
 - **Inputs**: `sector` (optional): string (up to 80 chars); `limit` (optional): integer (1..100), default 25
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -957,7 +957,7 @@ Example output (trimmed):
 EqScores ranked across every sector, optionally within one market-cap band (large = the 100 largest, mid = 101st to 250th, small = the rest): 'the top 10 EqScores in the market', 'the lowest-scoring large cap'. Each row gives the score, its sector, its rank within that sector, market cap and the run date. Every score is against its own sector, so the ranking compares positions within sectors. A score is not a recommendation.
 
 - **Inputs**: `band` (optional): large | mid | small | all, default "all"; `order` (optional): asc | desc, default "desc"; `limit` (optional): integer (1..100), default 25
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -976,7 +976,7 @@ Example output (trimmed):
 Classified filing events across the WHOLE market in a date window, not one company: rating downgrades and upgrades, auditor resignations, management exits, regulatory actions, buybacks, splits, bonus issues, dividends, rights issues and more. Each event gives the company, date, headline, severity and the filing's own link. `count` is the true number of events that match, `shown` how many came back on this page (at most 100), `offset` where the page starts and `next_offset` where the next one does (null on the last page): reading ALL of them takes calls with offset = next_offset until it is null, and the first page is not the whole window. Filter by event types, an index's members, a list of symbols, a sector or industry, a market-cap band, adverse only or a minimum severity, and `query` for words the headline must contain. Filters narrow the list: 'USFDA warning letters in pharma this year' is types [regulatory_action], sector pharma, query 'warning letter', days 365, not the whole market's regulatory notices (GST and tax notices are regulatory_action too). min_severity leaves out lower-severity events, so a count of all events takes none. filing_events covers one company. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `types` (optional): array of string; `symbols` (optional): array of string; `index` (optional): string (up to 40 chars); `adverse_only` (optional): boolean; `days` (optional): integer (1..400), default 30; `sector` (optional): string (up to 80 chars); `industry` (optional): string (up to 80 chars); `query` (optional): string (up to 80 chars); `cap_band` (optional): large | mid | small; `min_severity` (optional): low | medium | high | critical; `limit` (optional): integer (1..100), default 30; `offset` (optional): integer (0..5000), default 0
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -995,7 +995,7 @@ Example output (trimmed):
 Searches SEBI's circulars and master circulars, NSE's circulars and BSE's notices for a rule, a regulatory change or a market-structure change: 'what did SEBI change about F&O expiry', 'new rule on lot size', 'T+1 settlement', 'LODR amendment'. Returns the best-matching circulars, each with issuer, number, date, subject, department, the official link and its most relevant passages. Each circular carries its issuer, number, date and link. A company's own filings are in search_filings.
 
 - **Inputs**: `query`: string (up to 300 chars); `issuer` (optional): sebi | nse | bse; `since` (optional): string
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1014,7 +1014,7 @@ Example output (trimmed):
 Which companies held an earnings call between two dates, newest first, at most 20, one row per company: symbol, name, call date, call label, the filing's link and a one-line headline. For 'who had earnings calls this week'. With no dates it covers the last 7 days. An optional sector narrows the list. Headlines are summaries written from the call transcript, each tied to its call, date and link. It lists calls held, not companies to buy; what a company said is in search_filings and management_commentary. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `from` (optional): string; `to` (optional): string; `sector` (optional): string (up to 80 chars); `limit` (optional): integer (1..20), default 20
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1033,7 +1033,7 @@ Example output (trimmed):
 Ranks the members of ONE group (an index such as 'Nifty 50' or 'Nifty Bank', a sector or industry such as IT, FMCG or pharma, or a bank group) on five stated measures, worked out in code: 3-year profit CAGR, latest ROE, debt to equity (a bank: gross NPA), P/E now against its own 5-year median (a lender: P/B) and 1-year price return. Each measure is a percentile within the group and the score is their equal-weight average. Returns the group, how many were ranked and excluded, each company's rank, score and the figure behind every measure, and notes. A ranking of filed and end-of-day figures on stated measures, to compare companies; it is not a recommendation, a target or a prediction. It fits 'which company of a group ranks best on these criteria', and the result carries the criteria, the method and the figures. A ranking on one figure is analyze.
 
 - **Inputs**: `group`: string (up to 60 chars); `largest` (optional): integer (3..50); `include_small` (optional): boolean
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -1052,7 +1052,7 @@ Example output (trimmed):
 WHO BENEFITS OR IS HURT IF A DRIVER MOVES (a commodity, a currency, a rate, a duty, a ban or other policy, the weather, freight, wages, a geopolitical event): each company's exposed P&L line from its own annual P&L, and what a move in it is worth. Give a `driver` in words and the tool returns the exposure map for it (which line it hits, who pays it and who earns it, in which industries) AND the largest companies of every industry on BOTH sides, in one call; or give `symbols` (up to 15) or a `sector` (a sector or industry, with top_n of its largest) and the `lines` to measure. Per company: the line as % of sales and of total cost; EBITDA margin and net margin for five fiscal years (the latest set against the last period the driver moved the same way; financials has earlier years); the latest sales, EBITDA, profit before tax and net profit; and a sensitivity (a 5% and a 10% move = ₹ crore = % of the latest profit before tax and of net profit), labelled an estimate and an upper bound where only part of the line is linked; plus a ranking of who gains and who loses by that estimate. A driver not in the map comes back unmatched with the line vocabulary: sector or symbols with lines then measure it on the nearest line. Power, fuel and freight are measured through other expenses (an upper bound); exports and imports are not P&L lines, so linked_share_pct carries the company's disclosed share. A bank or insurer is named, not measured (bank_metrics covers them). A who-benefits question is read from the driver and its direction, the map, companies on BOTH sides, their sizes here, their margins against the last period the driver moved the same way and management quotes (management_commentary); lag, pass-through, partial linkage and hedging qualify the sensitivity, and a ranking here is on stated criteria, not a buy call. The sensitivity is arithmetic on filed figures, not a forecast, and no company is recommended on it.
 
 - **Inputs**: `driver` (optional): string (up to 120 chars); `symbols` (optional): array of string, 1-15; `sector` (optional): string (up to 80 chars); `top_n` (optional): integer (1..15); `lines` (optional): array of string; `move` (optional): falls | rises; `move_pct` (optional): number (0.5..100); `linked_share_pct` (optional): number (0..100)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1071,7 +1071,7 @@ Example output (trimmed):
 One company's auditor, audit opinion and revisions, as filed with the exchange: who audited, the opinion, any auditor resignation or qualification, and each revised quarter (restated or not), with the filed coverage ratios (interest, debt service, debt to equity) and the filed lines (revenue from operations, which excludes other income, other income, expenses, profit before tax, tax, net profit, EPS) for the latest filed quarters, with the auditor's name where the exchange filing names it. Sales and margins are in financials. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol`: string (up to 20 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -1090,7 +1090,7 @@ Example output (trimmed):
 A company's Business Responsibility and Sustainability Report (BRSR) figures as it filed them in XBRL, a fiscal year at a time: Scope 1, 2 and 3 emissions (tCO2e), total energy (GJ) and its renewable share, water withdrawn and consumed (kL), waste generated and recycled (tonnes); employees and workers by gender and the differently abled; women on the board and among key managerial personnel; turnover rate of permanent employees and workers; the median pay gap and women's share of wages; complaints filed and pending from employees, investors and customers; CSR spend in designated aspirational districts (the BRSR carries no total CSR line); and whether BRSR Core was assured. Every year carries its fiscal year (2026 is April 2025 to March 2026), its reporting boundary (standalone is the listed entity alone, consolidated the group) and the link of the filing, and every figure its unit. The top 1,000 listed companies by market value file; a company that does not has no row. A figure the filing leaves out is absent, never zero. Each figure is tied to its fiscal year and boundary, and a standalone year and a consolidated one are not comparable.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `fiscal_year` (optional): integer (2020..2100); `years` (optional): integer (1..6); `topic` (optional): environment | workforce | governance | complaints | community
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -1109,7 +1109,7 @@ Example output (trimmed):
 Which of a company's already-reported results it later changed, from what to what: for each line (revenue, other income, expenses, profit before tax, tax, net profit, EPS, total assets, cash flow from operations) the value the earlier filing gave, the value the later filing gives, the date each was filed and the basis. Only material changes are listed; it says plainly when there are none. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol`: string (up to 20 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -1128,7 +1128,7 @@ Example output (trimmed):
 Where a company's reported profit came from: quarter by quarter for eight quarters and year by year for five financial years, revenue from operations, other income, exceptional items, the share of associates and joint ventures, profit before tax, current and deferred tax, the effective tax rate, and net profit in total and attributable to shareholders. Filed lines, not estimates.
 
 - **Inputs**: `symbol`: string (up to 20 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -1147,7 +1147,7 @@ Example output (trimmed):
 Graded management promises: what was promised, when, the verdict (kept, slipped, missed, pending; a pending one whose own period has ended carries overdue: true) and the quoted words that settled it. With a symbol, that company's record, newest first, `limit` rows of it (counts covers the whole record; the same promise stated in several filings is one row); without, the market-wide ledger, optionally filtered by verdict , at most 50. management_commentary has what management said on its earnings calls, summarised. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol` (optional): string (up to 20 chars); `status` (optional): kept | slipped | missed | pending; `limit` (optional): integer (1..50), default 15
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1166,7 +1166,7 @@ Example output (trimmed):
 The yearly EPS growth that would bring today's P/E down to its own 3-year median in five years at an unchanged price, beside the EPS growth the company filed over 3 and 5 years. Arithmetic on filed and end-of-day figures, with the method stated. The figure (a "−2.1%/yr") is the growth the current price implies, not a prediction of what the company will grow.
 
 - **Inputs**: `symbol`: string (up to 20 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -1185,7 +1185,7 @@ Example output (trimmed):
 A company's filed measures against the same period a year earlier, in its latest quarter and latest year, split into what improved and what worsened, on its own kind of measures (a bank's NII and NPAs, an insurer's premiums, a general company's revenue and margins). Each line is a filed figure against the earlier one; a measure that could not be compared is named in not_compared with why. It is a list of changes, never a verdict, rating or recommendation. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol`: string (up to 20 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -1204,7 +1204,7 @@ Example output (trimmed):
 A company note on one IPO from its own offer document (RHP, DRHP or prospectus, read and checked by eqdoc): the business, restated revenue, EBITDA, profit, margins, net worth, borrowings, ROE and ROCE for the last three restated years, the fresh issue and offer for sale, selling shareholders, objects of the issue, promoters' holding before and after, anchor allocation, valuation at the top of the price band beside the listed peers the document names, subscription by category while open, and the top risks with page references. It never rates an issue: no apply or avoid, no listing estimate.
 
 - **Inputs**: `issue`: string (up to 80 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 3 credits of your monthly credits
 
 Example call:
 
@@ -1223,7 +1223,7 @@ Example output (trimmed):
 Companies that recently listed on NSE or BSE, newest first: symbol, name, sector, industry, listing date, first session's close, latest close, the close-to-close return since the first session, sessions on record and market cap. A record of listed companies. Up to 365 days back, at most 50.
 
 - **Inputs**: `days` (optional): integer (7..365), default 90; `limit` (optional): integer (1..50), default 15
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1242,7 +1242,7 @@ Example output (trimmed):
 SEBI PIT insider dealings (buy, sell, pledge, release): date, person, role, action, mode (market/inter-se/gift/transmission/off-market), shares, value_cr, implied_price, newest first, with totals. Non-market transfers are excluded from buy/sell totals by default (include_transfers: true to include). With symbol: up to 12 months (or `days`). Without: market-wide over `days` (default 30, max 90), 50/page; filters action, min_value_cr; csv has every row. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol` (optional): string (up to 20 chars); `months` (optional): integer (1..12); `days` (optional): integer (1..90); `action` (optional): buy | sell | pledge | release; `min_value_cr` (optional): number; `include_transfers` (optional): boolean; `page` (optional): integer (1..500), default 1; `format` (optional): json | csv, default "json"
-- **Limits**: counts against the 500 data calls a day; format csv also counts against 30 downloads a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1261,7 +1261,7 @@ Example output (trimmed):
 Who one company is, as its stock page states it: name, sector, industry and basic industry, the indices it belongs to, where it is listed (NSE, BSE), what it does in the words of its annual report, and how its accounts are read (general, bank, financial or insurance); plus its latest quarter's business segments (revenue and result by segment, for the quarter named), its promoter and parent, and its key people. It carries no market or ratio figures; company_snapshot does.
 
 - **Inputs**: `symbol`: string (up to 20 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1280,7 +1280,7 @@ Example output (trimmed):
 A bank's, lender's or insurer's own book. For a bank: gross and net NPA (amount and percent), the reported CASA ratio and NIM with quarter, document and page, asset quality by quarter, interest earned and paid, net interest income, costs, provisions, ROA, ROE, advances and deposits, credit-deposit ratio by year, RBI's annual figures and the latest consolidated quarter. For an NBFC: its reported GNPA, NNPA and AUM. For an insurer: premiums and solvency by period. For other companies it says it does not apply.
 
 - **Inputs**: `symbol`: string (up to 20 chars)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1299,7 +1299,7 @@ Example output (trimmed):
 Asset quality across a group of banks: private sector, public sector (PSU), other (small finance and payments banks) or all. Every listed bank in the group, largest first, with its latest quarter's gross and net NPA as filed (₹ crore and percent) and the same quarter a year earlier, and the group's median. It also ranks the banks on gross (or net) NPA: LOWEST first (the best) by default, or highest first with order worst for 'most bad loans' or 'weakest asset quality'; ranked_order says which, and period_mismatch says so when the banks' quarters differ. Groups are the exchange's industry classification, not ownership. bank_metrics has one bank's full book.
 
 - **Inputs**: `groups` (optional): array of string, 1-4; `order` (optional): best | worst; `metric` (optional): gross_npa | net_npa; `limit` (optional): integer (1..40)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1318,7 +1318,7 @@ Example output (trimmed):
 Which companies' EqScore moved most between two runs: score then, score now, the change and the rank change, with both run dates; optionally one EqScore sector (a slug such as banks) and a direction. Companies under ₹500 crore market cap are left out unless min_market_cap_cr says otherwise (0 for all). A score is not a recommendation.
 
 - **Inputs**: `days_back` (optional): integer (2..400), default 30; `sector` (optional): string (up to 40 chars); `direction` (optional): up | down | both, default "up"; `limit` (optional): integer (1..50), default 15; `min_market_cap_cr` (optional): number (0..10000000)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1337,7 +1337,7 @@ Example output (trimmed):
 Which companies filed their quarterly results in a window and how the quarter went: every company that filed, ranked by net profit growth against the same quarter a year earlier (revenue growth beside it; a bank's is net interest income), best or worst first. A year-ago profit under ₹10 crore or a swing between loss and profit is counted and named, never ranked. Optionally one sector, industry, bank group or index. Filed results only: eqdoc holds no estimates. results_calendar has dates still to come. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `window` (optional): today | yesterday | this_week | last_week | past_week | this_month | last_month | season | days | between, default "season"; `days` (optional): integer (1..120); `from` (optional): string; `to` (optional): string; `quarter` (optional): string; `group` (optional): string (up to 60 chars); `order` (optional): best | worst, default "best"; `measure` (optional): profit | revenue, default "profit"; `limit` (optional): integer (1..50), default 10
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1356,7 +1356,7 @@ Example output (trimmed):
 The latest results season's lists across listed companies above a market-cap floor: turnarounds (a profit this quarter where the same quarter a year earlier was a loss) or the best results (largest year-on-year growth in net profit, revenue growth beside it). Each row: quarter, basis, net profit and the year-ago figure, revenue and its change, market cap, filing date. Companies withheld or not comparable are named with why. It lists what was filed. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `list`: turnarounds | best; `limit` (optional): integer (1..50), default 10
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1375,7 +1375,7 @@ Example output (trimmed):
 What has happened at a company lately, from its exchange filings: the classified events (order wins, capacity additions, management changes, penalties, litigation, acquisitions, fund raises) with severity, direction, headline and evidence; the newest announcements with their PDFs; the newest filing of each category over the last year (the latest board meeting outcome, management change, allotment); and the counts and latest dates of presentations and transcripts. Default 120 days, at most 730. event_timeline lines these events up against the price over a window, and what_moved covers one day's move. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `days` (optional): integer (7..730), default 120
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1394,7 +1394,7 @@ Example output (trimmed):
 Board, key managerial personnel (CEO, MD, CFO, company secretary) and auditor changes extracted from exchange filings (LODR Reg 30). With a symbol, every appointment, reappointment, resignation, retirement, cessation, removal or term completion for that company (default last 365 days, up to 3 years) with effective date, the stated reason in the filing's own words, verbatim quote, PDF page and link. Without a symbol, market-wide changes across listed companies (default last 90 days, up to 2 years), filtered by role (e.g. 'cfo', 'auditor', 'CFO or auditor', 'c_suite', 'board') and change_type (e.g. 'resignation', 'exit', 'appointment'). The history starts where the extractor was first run: every answer says people_changes_on_record_from, and a window that starts earlier says it is not fully on record instead of reporting no changes. count is the changes in this answer; total_matching is every change the filters match and has_more says there are more than were returned. Only the statutory auditor is role auditor; a secretarial, internal or cost auditor is role other, with the filed wording in role_printed. A filing that names no role is a director, key_managerial_person or other row, never a CFO. To cross auditor resignations or CFO exits with other figures (pledge change, profit, size) in one call, use the screen fields 'Auditor resigned within days' and 'CFO exit within days'. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol` (optional): string (up to 20 chars); `role` (optional): value; `change_type` (optional): value; `days` (optional): integer (1..1098); `since` (optional): string; `until` (optional): string; `limit` (optional): integer (1..100)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1413,7 +1413,7 @@ Example output (trimmed):
 Upcoming corporate calendar and dated catalysts for one company or across the market: board meetings for quarterly/annual results, dividend/split/bonus/rights/buyback ex-dates and record dates, and AGM/EGM dates from exchange filings and corporate actions. results_calendar lists results dates across the market by day, and corporate_actions with upcoming_days lists the market's ex-dates with their terms. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol` (optional): string (up to 20 chars); `horizon_days` (optional): integer (1..180), default 60
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1432,7 +1432,7 @@ Example output (trimmed):
 What else was true on the day a share moved: its own move against the session before, whether anything was filed that day (announcements and classified events), the median move of the other companies in its sector, and the exchange's net cash-market flows of foreign and domestic institutions. It reports what coincided and never claims a cause; it says plainly when nothing was filed. It defaults to the company's latest settled session, and a date gives an earlier one. event_timeline is the same question over a window of days, and filing_events lists a company's recent filings without the day's move. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `date` (optional): string
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1451,7 +1451,7 @@ Example output (trimmed):
 The biggest gainers or losers across the whole market at the latest settled close, as eqdoc's home page lists them: listed companies with a market cap of at least ₹500 crore, ranked by the day's percent change. This is the meaning of top gainer and top loser everywhere on eqdoc, and the answer states the ₹500 crore floor; price_screen with min_market_cap_cr (0 for none) covers every listed company, small caps or a lower floor. Each row: symbol, name, close, previous close, change, change percent, market cap and sector. The change is one session: sessions_between and session_note say so when a weekday between the two dates was a market holiday (not a two-day move). Not an index's members and not a period longer than one session (price_screen and analyze cover those). A record of moves that happened, not a list to buy. While the market is open it says so instead of giving a live figure.
 
 - **Inputs**: `kind` (optional): gainers | losers, default "gainers"; `n` (optional): integer (1..50), default 10
-- **Limits**: counts against the 500 data calls a day; also 50 screens a day
+- **Limits**: costs 1 credit of your monthly credits; also counts against 50 screens a day
 
 Example call:
 
@@ -1470,7 +1470,7 @@ Example output (trimmed):
 The whole market's breadth at the latest settled close, as eqdoc's breadth page shows it: how many listed companies advanced, declined and were unchanged (and the advance/decline ratio), how many closed at a 52-week high or low, and how many sit above their 50- and 200-day moving averages, with the number of companies counted. Pass list to also get the companies behind one count (largest by market cap first). Counts of companies, not index weights. While the market is open it says so instead of giving a live figure.
 
 - **Inputs**: `list` (optional): advances | declines | unchanged | above_50dma | above_200dma | at_52w_high | at_52w_low; `limit` (optional): integer (1..50), default 20; `exchange` (optional): NSE | BSE, default "NSE"
-- **Limits**: counts against the 500 data calls a day; also 50 screens a day
+- **Limits**: costs 1 credit of your monthly credits; also counts against 50 screens a day
 
 Example call:
 
@@ -1489,7 +1489,7 @@ Example output (trimmed):
 How each sector moved: period today gives each sector's NSE sector index move at the latest settled close; 1w, 1m and 3m give each sector's market-cap-weighted return to the latest close (tier industry for industries, weight equal for an equal-weighted figure). mtd (the month so far), last_month (the last full calendar month), ytd (this calendar year) and 1y give each sector's NSE index return from its stored daily closes, each row with its from_date and to_date; when fewer than five sessions have closed this month, mtd also returns last_month beside it. Give both, each with its from and to dates. A question naming a calendar period (this month, December, last month, this year) takes mtd, last_month or ytd; past month, last 30 days and one month take the trailing 1m. market_cap_lakh_cr is in lakh crore (129.7 is ₹129.7 lakh crore), market_cap_cr in crore. Ranked best first, each row with the date it is as of (1w, 1m, 3m: and how many companies it covers). A record of moves, not a pick. While the market is open, period today says so instead of giving a live figure.
 
 - **Inputs**: `period` (optional): today | 1w | 1m | 3m | mtd | last_month | ytd | 1y, default "today"; `tier` (optional): sector | industry; `weight` (optional): mcap | equal | count
-- **Limits**: counts against the 500 data calls a day; also 50 screens a day
+- **Limits**: costs 1 credit of your monthly credits; also counts against 50 screens a day
 
 Example call:
 
@@ -1508,7 +1508,7 @@ Example output (trimmed):
 The latest reading of the global cues eqdoc records three times every weekday (about 08:15, 13:30 and 19:55 IST): GIFT Nifty, the US indices (Dow Jones, S&P 500, Nasdaq Composite), the Asian indices (Nikkei 225, Hang Seng, Shanghai Composite, KOSPI), Brent crude, gold, silver and the rupee against the dollar, each with its value, the previous close and change the page printed, the date and time the page gave it (as_of) and the time eqdoc read it (captured_at, IST). These are dated readings, not a live feed. A cue that is not listed is not on record (the dollar index and the US 10-year yield are not held).
 
 - **Inputs**: none
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1527,7 +1527,7 @@ Example output (trimmed):
 Net foreign portfolio investment by sector: which sectors foreign investors (FPIs) bought and sold, with the assets they hold in each, as NSDL publishes it by fortnight. For a window longer than one fortnight, fortnights (2 is a month, 6 a quarter) sums it; every sector then comes back already summed over the window and ranked on that sum. With no argument it is the latest published fortnight; period_shown names the period the figures are for, and period_note says so when no fortnight of the current month is published yet (that period, not 'this month').
 
 - **Inputs**: `period_end` (optional): string; `fortnights` (optional): integer (1..24), default 1; `limit` (optional): integer (1..25), default 8
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1546,7 +1546,7 @@ Example output (trimmed):
 NSE and BSE index levels at the latest settled close: the headline indices first (Nifty 50, Bank Nifty, Nifty Midcap and Smallcap 100, Nifty IT, Sensex, Bankex, BSE 100 and 500), then others, each with its close, change in points and percent, and the date it is as of; and India VIX. index_detail gives one index in detail, with its returns, 52-week range, all-time high and P/E. While the market is open it says so instead of giving a live level.
 
 - **Inputs**: none
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1565,7 +1565,7 @@ Example output (trimmed):
 One index in detail at the latest settled close: its level and change, 52-week range, all-time high and distance from it, P/E, P/B and dividend yield, each with its place in its own history (percentile over 5 years, or 1, 3 or 10 with valuation_window_years; low, median, high, days), and returns from 5 sessions to 1 year, and year to date. BSE: no valuation history. Name it as people do: Nifty, Sensex, Nifty Bank, India VIX, or an index code from indices. While the market is open it says so instead of giving a live level.
 
 - **Inputs**: `symbol`: string (up to 60 chars); `valuation_window_years` (optional): integer (-9007199254740991..9007199254740991)
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1584,7 +1584,7 @@ Example output (trimmed):
 Which companies make up an index (the Nifty 50 constituents, the banks in Bank Nifty, how many companies are in the Sensex), as the index lists them, with the date the list was read, each member's sector and market cap and, where NSE publishes the index's weights (the Nifty 50 and Nifty Next 50, month-end), each member's weight_pct with weights_as_of, largest weight first, and each industry's share of the members; pass symbol too to ask whether one company is a member and, where weights are held, its weight in the index (symbol_weight_pct, e.g. Reliance in the Nifty 50). With symbol alone, no index: the named indices that company is in. It covers every NSE and BSE index the exchanges publish a member list for, including the BSE sector and strategy indices by name (BSE Capital Goods, BSE Power & Energy). For every other index the list carries no index weights and members are ordered by market cap. A big index lists its largest 60 members unless limit is raised (up to all of them); format csv returns every member (symbol, name, sector, industry, market cap) as one file.
 
 - **Inputs**: `index` (optional): string (up to 60 chars); `symbol` (optional): string (up to 20 chars); `limit` (optional): integer (1..2000); `format` (optional): json | csv, default "json"
-- **Limits**: counts against the 500 data calls a day; format csv also counts against 30 downloads a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
@@ -1603,7 +1603,7 @@ Example output (trimmed):
 Sends a message the user wants to send to the eqdoc team (feedback, a bug or a data issue). It sends only the message, kind and optional symbol and tool given in its arguments.
 
 - **Inputs**: `message`: string (up to 5000 chars); `kind`: feedback | bug | data_issue | feature_request; `symbol` (optional): string (up to 20 chars); `tool` (optional): string
-- **Limits**: counts against the 500 data calls a day; also 10 feedback messages a day
+- **Limits**: costs 1 credit of your monthly credits; also counts against 10 feedback messages a day
 
 Example call:
 
@@ -1622,7 +1622,7 @@ Example output (trimmed):
 Exchange filings on a topic across ALL listed companies, no company needed: how many were filed, by how many companies, and the list (company, symbol, date, title, official link), newest first, 25 a page. For 'how many companies reported a cyber fraud on BSE', 'which companies disclosed a fire at a plant this year', 'buyback announcements last month'. topic is comma-separated phrases in the filings' own words with their synonyms ('cyber security incident, cyber fraud, ransomware, UPI fraud'); a filing counts when one phrase is in its title or category as whole words near each other ('ofs' is not 'OFSS'; 'offer for sale' is not 'offer and sale'); an unusable word is named in not_used; each row has its stage (announcement, outcome, or intimation of a coming meeting), its time in IST, and where the visible title does not show the match, the words that matched. SAST and insider-trading disclosures and daily buy-back or monitoring-agency reports are not counted (not_counted says how many) unless include_all. full_text also lists, uncounted, documents whose text mentions the topic. Second step of the look-up, for a subject no table covers. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `topic`: string (up to 300 chars); `days` (optional): integer (1..1100), default 365; `from` (optional): string; `to` (optional): string; `exchange` (optional): bse | nse | both, default "both"; `category` (optional): string (up to 60 chars); `full_text` (optional): boolean, default false; `include_all` (optional): boolean, default false; `page` (optional): integer (1..200), default 1
-- **Limits**: counts against the 500 data calls a day
+- **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 

@@ -270,6 +270,7 @@ The server also ships prompts (MCP prompts) that walk your assistant through a c
 - `playbook_governance`: Governance, audit, insider activity and leadership track record
 - `playbook_orders_capex`: Order book, order inflows, execution and capex
 - `playbook_dividend`: Dividends, payout ratio, free cash flow cover and corporate actions
+- `playbook_holder_change`: Why a holder category's stake rose or fell: FII, DII, mutual funds, promoter, public
 
 ## Data rules
 
