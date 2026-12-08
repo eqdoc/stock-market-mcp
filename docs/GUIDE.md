@@ -1,6 +1,6 @@
 # eqdoc MCP server: guide
 
-eqdoc serves Indian listed-company data (NSE and BSE) to AI assistants over MCP. Server URL: `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP). 86 tools, all read-only except `send_feedback`, which sends a message to the eqdoc team only when the user explicitly asks. Start with `search_company` to find a symbol. Every tool's inputs are listed under "Tool inputs" below.
+eqdoc serves Indian listed-company data (NSE and BSE) to AI assistants over MCP. Server URL: `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP). 91 tools, all read-only except `send_feedback`, which sends a message to the eqdoc team only when the user explicitly asks. Start with `search_company` to find a symbol. Every tool's inputs are listed under "Tool inputs" below.
 
 Filed data and end-of-day closes, dated. last_price (where shown): a snapshot refreshed about every five minutes in market hours, with IST time; not a tick stream, not for timing orders. Flag a stalled, not_current or unread price_status. Figures as filed / computed by eqdoc; not investment advice. This holds for every tool and is not repeated in each tool's description.
 
@@ -75,6 +75,52 @@ The same steps as the eqdoc.com/mcp page.
    ```
 2. Start the eqdoc server from the file or the MCP servers list. VS Code opens a browser window to sign in with your eqdoc account; approve access there.
 
+### Windsurf
+1. In Cascade, open the MCP menu and choose Open MCP config file (or go to Settings, then Tools, then Windsurf Settings, then Add Server).
+2. Add eqdoc to `mcp_config.json` and save:
+   ```json
+   { "mcpServers": { "eqdoc": { "serverUrl": "https://mcp.eqdoc.com/mcp" } } }
+   ```
+3. Press the refresh button in Cascade's MCP list. Windsurf starts the OAuth sign-in for a remote server; sign in with your eqdoc account and approve access.
+
+### Cline
+1. In the Cline panel, open the MCP Servers icon (the stacked server icon in the top toolbar), then choose the Remote Servers tab.
+2. Enter eqdoc as the Server Name and paste the Server URL. Set Transport Type to Streamable HTTP and click Add Server:
+   ```
+   https://mcp.eqdoc.com/mcp
+   ```
+3. Or open the Configure tab, choose Configure MCP Servers, and add eqdoc under `mcpServers`. Set the type to `streamableHttp`; without it Cline assumes the older SSE transport:
+   ```json
+   { "mcpServers": { "eqdoc": { "type": "streamableHttp", "url": "https://mcp.eqdoc.com/mcp" } } }
+   ```
+4. Authorise the server when Cline offers it: sign in with your eqdoc account in the browser and approve access.
+
+### Zed
+1. Open Settings, then AI, then MCP Servers, click Add Server and choose Add Remote Server. Name it eqdoc and paste the server URL `https://mcp.eqdoc.com/mcp`.
+2. Or add eqdoc under `context_servers` in your settings file (run `zed: open settings file`). Leave out any Authorization header so that Zed signs in with OAuth:
+   ```json
+   { "context_servers": { "eqdoc": { "url": "https://mcp.eqdoc.com/mcp" } } }
+   ```
+3. Zed prompts you to authenticate. Sign in with your eqdoc account and approve access, then check that the dot beside eqdoc in Settings, then AI, then MCP Servers is green.
+
+### Copilot Studio
+1. In Copilot Studio, open your agent's Tools page, select Add a tool, then New tool, and under Create new choose Model Context Protocol.
+2. Enter eqdoc as the Server name, a short Server description (Indian listed-company filings, financials, screens and indicators from NSE and BSE), and the Server URL:
+   ```
+   https://mcp.eqdoc.com/mcp
+   ```
+3. For authentication choose OAuth 2.0, then the type Dynamic discovery, and select Create, then Next.
+4. In the Add tool dialog choose Create a new connection, sign in with your eqdoc account and approve access, then select Add to agent.
+
+### n8n
+1. In a workflow, open the Tool + panel on an AI Agent node and add the MCP Client Tool node.
+2. Paste the server URL into Endpoint and set Server Transport to HTTP Streamable:
+   ```
+   https://mcp.eqdoc.com/mcp
+   ```
+3. Set Authentication to MCP OAuth2 and create a new credential. Leave Register Client Automatically on (older n8n versions call it Use Dynamic Client Registration), then connect and sign in with your eqdoc account.
+4. Under Tools to Include choose All, or Selected to pick the tools the agent may call, then run the workflow.
+
 ### Anything else
 A client that only speaks stdio: `npx mcp-remote https://mcp.eqdoc.com/mcp`. It opens the same sign-in in the browser and relays stdio to the server.
 
@@ -94,18 +140,20 @@ A client that only speaks stdio: `npx mcp-remote https://mcp.eqdoc.com/mcp`. It 
 
 ## Limits
 
-Per reader per day (resets at midnight IST): 500 data calls, 50 screens, 100 price histories, 100 analyses, 20 rule backtests, 30 downloads (Excel or CSV files), 10 feedback messages.
+Monthly credits: usage is held to credits, not to a daily count of calls. An account has 15,000 credits a month, shared with its Desk questions, and they reset on the 1st of each month. A plain lookup costs 1 credit, a screen, a comparison or an analysis 3, a search of the filings, a backtest or a file 5. When they are used up, a call is refused with: "You've used this month's N credits. They reset on <date>. Ask us for a top-up at support@eqdoc.com." There is no daily limit on ordinary calls.
 
-What counts against each daily limit: screens: `screen`, `technicals_screen`, `signal_screen`, `indicator_screen`, `signal_backtest`, `price_screen`, `market_movers`, `market_breadth`, `sector_moves`; price histories: `price_history`, `price_change`; analyses: `analyze`; rule backtests: `rule_backtest`; downloads: `export_workbook`; feedback messages: `send_feedback`. Every call is also a data call. A download is an Excel workbook, or a CSV file from `financials`, `price_history`, `shareholding`, `screen`, `analyze`, `deals`, `insider_trades`, `index_members` (`format: "csv"`), or reading one listed filing's PDF with `read` in `documents` or `filings`.
+Daily guards that remain (per reader, resets at midnight IST): 50 screens, 100 analyses, 20 rule backtests, 10 feedback messages.
 
-A call over a daily limit is refused with: "You have used today's N eqdoc MCP <kind> calls. The count resets at midnight IST." A call refused for the day spends no daily count, but it still uses its share of that minute's budget; wait for the reset.
+What counts against each daily guard: screens: `screen`, `technicals_screen`, `signal_screen`, `indicator_screen`, `signal_backtest`, `price_screen`, `market_movers`, `market_breadth`, `sector_moves`; analyses: `analyze`; rule backtests: `rule_backtest`; feedback messages: `send_feedback`. Downloads (an Excel workbook, or a CSV file from `financials`, `price_history`, `shareholding`, `screen`, `analyze`, `deals`, `insider_trades`, `index_members` with `format: "csv"`, or reading one listed filing's PDF with `read` in `documents` or `filings`) and price histories have no daily cap; they cost credits.
+
+A call over a daily guard is refused with: "You have used today's N eqdoc MCP <kind> calls. The count resets at midnight IST." A call refused for the day spends no daily count, but it still uses its share of that minute's budget; wait for the reset.
 
 Per minute: a budget of 30 units. A lookup weighs 1, a screen, comparison or valuation history 3, an analysis or a file 5. At most 6 calls in flight at once, and at most 10 calls in one batch. Over the limit, the call is refused with: "Too many calls this minute. Retry in N seconds." Wait that long, then retry.
 
 ## Access, disconnecting and your data
 
 - **Sign-in**: an access token lasts 1 hour and your app refreshes it for you; a refresh token lasts 30 days, then your app asks you to sign in again.
-- **Disconnect**: remove eqdoc from your assistant's connector or MCP settings. In Claude or ChatGPT, open the connector and remove it; in Claude Code run `claude mcp remove eqdoc`; in Codex run `codex mcp remove eqdoc`; in Gemini, custom connectors are not listed under Installed on the Connectors page, so open Settings, then Developer Mode, then Choose an app, and remove eqdoc there; in Gemini CLI, Antigravity, Cursor or VS Code, delete the eqdoc entry from the config file; in Perplexity, open the connector and remove it. To end the access on eqdoc's side too, write to support@eqdoc.com from your account's email.
+- **Disconnect**: remove eqdoc from your assistant's connector or MCP settings. In Claude or ChatGPT, open the connector and remove it; in Claude Code run `claude mcp remove eqdoc`; in Codex run `codex mcp remove eqdoc`; in Gemini, custom connectors are not listed under Installed on the Connectors page, so open Settings, then Developer Mode, then Choose an app, and remove eqdoc there; in Gemini CLI, Antigravity, Cursor, VS Code, Windsurf or Zed, delete the eqdoc entry from the config file; in Perplexity, open the connector and remove it; in Cline remove eqdoc from MCP Servers; in Copilot Studio remove the tool from the agent; in n8n delete the MCP Client Tool node and its credential. To end the access on eqdoc's side too, write to support@eqdoc.com from your account's email.
 - **Logging**: eqdoc records each tool call (your account, the app, the tool, its arguments, the outcome and the response) to run the service and apply the limits. It does not receive your conversation with the AI app, only the tool calls the app makes. Sign-in tokens are not written to these records, and your IP address only as a salted hash.
 - **Questions, problems, a connection ended**: support@eqdoc.com. Inside a conversation, `send_feedback` sends the team a message, but only when you ask for it.
 
@@ -121,7 +169,11 @@ An answer is often built from several reads. When one of them fails, the tool sa
 
 ### Calls are also limited per minute (2026-11-11)
 
-Besides the daily limits, each reader has a budget of 30 units a minute. A plain lookup costs 1, a screen, a comparison or a valuation history costs 3, and an analysis or a file costs 5. No more than 6 calls run at once. A call over the limit is refused with "Too many calls this minute. Retry in N seconds." so your assistant knows how long to wait before it tries again, and a refused call does not use up any of the daily limits.
+Besides the monthly credits, each reader has a budget of 30 units a minute. A plain lookup costs 1, a screen, a comparison or a valuation history costs 3, and an analysis or a file costs 5. No more than 6 calls run at once. A call over the limit is refused with "Too many calls this minute. Retry in N seconds." so your assistant knows how long to wait before it tries again, and a refused call does not use up any credits or daily guards.
+
+### Usage is held to monthly credits, not a daily count (2026-12-04)
+
+There is no daily limit on ordinary calls. Each call costs credits (a plain lookup 1, a screen, a comparison or an analysis 3, a search of the filings, a backtest or a file 5) and an account has 15,000 credits a month, counted with its Desk questions. When they are used the call is refused until the month turns, and a top-up can be asked for at support@eqdoc.com. Screens, analyses, rule backtests and feedback messages keep a daily guard beside the credits.
 
 ## Playbooks
 
@@ -254,12 +306,12 @@ Arguments: `company`, `holder` (optional), `quarter` (optional), `question` (opt
 
 ```
 PLAYBOOK holder_change: Why a holder category's stake rose or fell: FII, DII, mutual funds, promoter, public
-1. Resolve the company asked about with search_company. Read shareholding for the quarters either side, then insider_trades and deals for the window.
-2. A table never says why. Call search_filings for the company asked about, from_date two quarters before the quarter, to_date weeks after it, once per cause in a filing's words: foreign investment limit or ownership cap; Indian owned and controlled company; articles of association amendment; offer for sale; QIP or preferential allotment; buyback; merger or scheme; index inclusion or exclusion; promoter stake sale; ESOP trust.
-3. Try the holder's likeliest cause first (foreign: the ownership cap), then the rest; read the filing a hit names.
-Always: Give the cause with its filing link and date. Say no filed cause was found only after those searches returned nothing, naming the window and causes searched.
+1. Resolve the company asked about with search_company; read shareholding, insider_trades and deals for the window.
+2. Call search_filings for the company asked about, from_date two quarters before the quarter, once per cause in a filing's words: foreign investment limit or ownership cap; Indian owned and controlled company; articles of association amendment; offer for sale; QIP or preferential allotment; buyback; merger or scheme; index inclusion or exclusion; promoter stake sale; ESOP trust.
+3. Read the filing a hit names.
+Always: A filed change that moves the category the way it moved (ownership cap: foreign falls; QIP: DII rises; promoter OFS: promoter falls; buyback: public falls) is the cause: lead with it, its link and date; caveat only that individual sellers are not named. No filed cause only when no such filing exists, naming the window and causes searched.
 Never: Offer market selling or a reclassification as the reason without a filing that says so.
-Answer shape: The change in points, the filed cause with its date and link, any second cause, or what was searched.
+Answer shape: The filed cause with date and link, the change in points, any second cause.
 ```
 
 ## Which tool for which question
@@ -279,7 +331,7 @@ Answer shape: The change in points, the filed cause with its date and link, any 
 
 | Tool | What it does | Example question |
 |---|---|---|
-| `financials` | Profit and loss, balance sheet or cash flow, by year or by quarter, and the balance sheet at the half-year, as filed. | Show HDFC Bank's quarterly results for the last two years. |
+| `financials` | Profit and loss, balance sheet or cash flow, by year, quarter or half-year, as filed. | Show HDFC Bank's quarterly results for the last two years. |
 | `dividends` | Every dividend with its date and amount, and the total for each financial year. | How much dividend has ITC paid in the last five years? |
 | `corporate_actions` | One company's dividends, splits, bonuses, buybacks, rights issues and mergers with their dates; or the ex-dates coming up across the market. | Which companies go ex-dividend in the next two weeks, and has Infosys had a buyback? |
 | `segments` | Revenue and profit of each business segment, by year. | How much of Reliance's profit comes from retail? |
@@ -368,6 +420,8 @@ Answer shape: The change in points, the filed cause with its date and link, any 
 | `signal_backtest` | How a chart signal or pattern fared in the past, market-wide or for one company with each dated signal: win rate, returns, excess over the Nifty. | Backtest a Supertrend flip up over the last 5 years at a 10-session horizon. |
 | `price_screen` | Ranked lists across the market: new 52-week highs and lows, top gainers and losers over a chosen period. | Which large-cap stocks gained the most this year? |
 | `rank_on_criteria` | Ranks a group on five stated measures: profit growth, ROE, debt, valuation against its own history, one-year return. A ranking, not a recommendation. | Rank the Nifty Bank members on growth, ROE, asset quality, valuation and return. |
+| `find_companies_by_product` | Which listed companies make or sell a product, found in their own business descriptions and filings, most central first. | Which listed companies make lithium-ion cells? |
+| `find_alternatives` | Alternatives to a company: listed companies whose own business description reads most like its, with the products they share. | What are the alternatives to CP Plus? |
 
 ### EqScore
 
@@ -393,6 +447,14 @@ Answer shape: The change in points, the filed cause with its date and link, any 
 | Tool | What it does | Example question |
 |---|---|---|
 | `send_feedback` | Send feedback or report a problem to the eqdoc team, only when you ask. The one tool that sends something out. | Tell eqdoc that the dividend yield for ITC looks wrong on the snapshot. |
+
+### Your account
+
+| Tool | What it does | Example question |
+|---|---|---|
+| `account_credits` | Your eqdoc credits for the month: used (Desk, MCP and API together), the limit, what is left and when they reset. Costs 0 credits. | How many eqdoc credits do I have left this month? |
+| `whats_new` | What changed in eqdoc since you last connected, as dated releases, and which of your own earlier failed calls now work. Costs 0 credits. | What's new in eqdoc since I last connected? |
+| `eqdoc_version` | The eqdoc release and build you are connected to, for a bug report. Costs 0 credits. | Which version of eqdoc MCP am I on? |
 
 ## Tool inputs
 
@@ -600,7 +662,7 @@ No inputs.
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
-| `days` | no | integer | 1..3650; default 90 |
+| `days` | no | integer | how far back; leave it out for 90 days, widened when they hold no results filing; 1..3650 |
 | `kind` | no | string | a category to keep, e.g. results, board meeting, credit rating, dividend; up to 40 chars |
 | `page` | no | integer | 1..200; default 1 |
 | `include_routine` | no | boolean | true keeps routine filings (trading-window closures, newspaper notices, compliance certificates); default false |
@@ -1095,6 +1157,23 @@ Other tools point here for exact names: `analyze` reads datasets, sector and ind
 | `largest` | no | integer | a sector or industry only: rank its N largest members by market cap; 3..50 |
 | `include_small` | no | boolean | true to include small caps where a sector group has a market-cap floor |
 
+### `find_companies_by_product`
+
+| Input | Required | Type | Note |
+|---|---|---|---|
+| `product` | yes | string | the product or category, e.g. 'lithium-ion cells', 'CCTV', 'CDMO'; up to 120 chars |
+| `also` | no | array of string | other words filings use for it, e.g. ['security cameras', 'IP cameras'] |
+| `limit` | no | integer | companies to list; 1..40; default 25 |
+| `filings` | no | boolean | false reads company descriptions only; default true |
+
+### `find_alternatives`
+
+| Input | Required | Type | Note |
+|---|---|---|---|
+| `symbol` | yes | string | NSE ticker or BSE code (search_company finds it); up to 20 chars |
+| `also` | no | array of string | other words for what it makes, e.g. ['CCTV cameras'] |
+| `n` | no | integer | alternatives to list; 1..15; default 8 |
+
 ### `eqscore_breakdown`
 
 | Input | Required | Type | Note |
@@ -1167,3 +1246,18 @@ Other tools point here for exact names: `analyze` reads datasets, sector and ind
 | `kind` | yes | feedback / bug / data_issue / feature_request | feedback, bug, data_issue or feature_request |
 | `symbol` | no | string | The company symbol the feedback is about, if any.; up to 20 chars |
 | `tool` | no | string | The name of the eqdoc tool the feedback is about, if any. |
+
+### `account_credits`
+
+No inputs.
+
+### `whats_new`
+
+| Input | Required | Type | Note |
+|---|---|---|---|
+| `since` | no | string | - |
+| `area` | no | mcp / desk / website / all | - |
+
+### `eqdoc_version`
+
+No inputs.

@@ -1066,6 +1066,44 @@ Example output (trimmed):
 { "driver": "crude oil up 10%", "move": "up", "exposure": { "line": "raw_materials", "hits": "paint makers, whose input cost follows crude", "helps": "oil producers" }, "companies": [ { "symbol": "EXAMPLE", "line_pct_of_sales": 31.2, "ebitda_margin_pct": 18.4, "profit_effect_10pct": { "low_pct": -9.1, "estimate": true } } ] }
 ```
 
+### `find_companies_by_product`
+
+Which listed companies make or sell a product or belong to a business category, with no company named: 'companies that make lithium-ion cells', 'who sells CCTV cameras', 'CDMO companies'. Read from the companies' own business descriptions (annual report) and about three years of filing text, across all listed companies. One row per company, most central first: 'main business', 'also sells' or 'mentioned in filings' (weaker: a plan, a pilot, a line on a call), with a line of evidence, its source and link (`pdf_url`; `filing_url` for a filing). `also` takes the other words filings use for the product, since a company that uses only a synonym is found only if that word is searched. `matched_companies` is the full count; `companies` the first `limit`. A list of companies by what they say they make; it is not a ranking by quality or size and not a recommendation. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
+
+- **Inputs**: `product`: string (up to 120 chars); `also` (optional): array of string; `limit` (optional): integer (1..40), default 25; `filings` (optional): boolean, default true
+- **Limits**: costs 5 credits of your monthly credits
+
+Example call:
+
+```json
+{"name":"find_companies_by_product","arguments":{"product":"lithium-ion cells","also":["li-ion battery cells"],"limit":2}}
+```
+
+Example output (trimmed):
+
+```json
+{ "product": [ "lithium-ion cells" ], "matched_companies": 5, "shown": 1, "companies": [ { "symbol": "EXAMPLE", "name": "Example Energy Ltd", "market_cap_cr": 12000, "fit": "main business", "evidence": "The company manufactures lithium-ion cells and battery packs.", "evidence_from": "the company's own description of its business (from its annual report)", "pdf_url": "https://..." } ] }
+```
+
+### `find_alternatives`
+
+Alternatives to a company, its competitors, 'who else sells what it sells': 'alternatives to CP Plus', 'competitors of Havells'. The listed companies whose own business description reads most like this company's, ranked by shared product wording, each with the products in common, what it does and the annual report link (`pdf_url`); main-business makers of its products come first. A match on product, unlike peers (a classification list for valuation comparisons). Where the company has no description or shares nothing distinctive, `product_overlap` is 'unknown' and the same-industry peers come back labelled as that. `also` takes other words for what the company makes. A list of companies by what they say they make; it is not a ranking by quality or size and not a recommendation. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
+
+- **Inputs**: `symbol`: string (up to 20 chars); `also` (optional): array of string; `n` (optional): integer (1..15), default 8
+- **Limits**: costs 3 credits of your monthly credits
+
+Example call:
+
+```json
+{"name":"find_alternatives","arguments":{"symbol":"CPPLUS","n":2}}
+```
+
+Example output (trimmed):
+
+```json
+{ "symbol": "CPPLUS", "name": "Example Surveillance Ltd", "basis": "product overlap: each company's own description of its business compared with this one's", "alternatives": [ { "symbol": "EXAMPLE", "name": "Example Security Ltd", "shared_products": [ "video surveillance", "cctv camera" ], "what_it_does": "Makes CCTV cameras and recorders.", "main_business": true, "similarity": 0.41, "pdf_url": "https://..." } ] }
+```
+
 ### `auditor_notes`
 
 One company's auditor, audit opinion and revisions, as filed with the exchange: who audited, the opinion, any auditor resignation or qualification, and each revised quarter (restated or not), with the filed coverage ratios (interest, debt service, debt to equity) and the filed lines (revenue from operations, which excludes other income, other income, expenses, profit before tax, tax, net profit, EPS) for the latest filed quarters, with the auditor's name where the exchange filing names it. Sales and margins are in financials. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
@@ -1615,6 +1653,63 @@ Example output (trimmed):
 
 ```json
 { "sent": true }
+```
+
+### `account_credits`
+
+The signed-in user's eqdoc credits this month: plan, used (Desk, MCP and API together), limit, credits left and the reset date. Answers how many eqdoc credits are left. Costs 0 credits.
+
+- **Inputs**: none
+- **Limits**: costs 0 credits of your monthly credits
+
+Example call:
+
+```json
+{"name":"account_credits","arguments":{}}
+```
+
+Example output (trimmed):
+
+```json
+{ "plan": "Pro (Free till 31 Jan 2027)", "credits_used": 4150, "mcp_credits": 2900, "desk_credits": 1250, "monthly_limit": true, "credits_limit": 15000, "credits_remaining": 10850, "pct_used": 27.7, "resets_on": "1 Jan 2027, 05:30 IST" }
+```
+
+### `whats_new`
+
+What changed in eqdoc since you last connected, and which of your failed calls now work. Costs 0 credits.
+
+- **Inputs**: `since` (optional): string; `area` (optional): mcp | desk | website | all
+- **Limits**: costs 0 credits of your monthly credits
+
+Example call:
+
+```json
+{"name":"whats_new","arguments":{}}
+```
+
+Example output (trimmed):
+
+```json
+{ "as_of": "2026-12-08", "version": "1.1.1", "since": "2026-12-05", "since_reason": "the day after your previous session began (2026-12-04)", "area": "mcp", "releases": [ { "version": "1.1.1", "date": "2026-12-07", "items": [ { "area": "mcp", "kind": "fixed", "title": "Example fix", "detail": "What was wrong and now works.", "tools": [ "filings" ] } ] } ], "your_fixed_calls": [], "changes": 1 }
+```
+
+### `eqdoc_version`
+
+The eqdoc release and build you are on, for a bug report. Costs 0 credits.
+
+- **Inputs**: none
+- **Limits**: costs 0 credits of your monthly credits
+
+Example call:
+
+```json
+{"name":"eqdoc_version","arguments":{}}
+```
+
+Example output (trimmed):
+
+```json
+{ "version": "1.1.1", "released": "2026-12-07", "build": "abc1234", "full_version": "1.1.1+abc1234", "deployed_at": "2026-12-08T04:40:00Z", "changelog_url": "https://eqdoc.com/changelog", "server": "mcp.eqdoc.com" }
 ```
 
 ### `filings_by_topic`

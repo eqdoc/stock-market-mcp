@@ -2,7 +2,7 @@
 
 [![eqdoc MCP connector on Glama](https://glama.ai/mcp/connectors/io.github.eqdoc/stock-market-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.eqdoc/stock-market-mcp) [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.eqdoc%2Fstock--market--mcp-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.eqdoc/stock-market-mcp)
 
-Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to data on about 5,700 companies listed on India's NSE and BSE: financial statements as filed, shareholding, exchange filings and earnings calls, technical indicators, market-wide screens and signal backtests. 86 tools, read-only, every figure dated.
+Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to data on about 5,700 companies listed on India's NSE and BSE: financial statements as filed, shareholding, exchange filings and earnings calls, technical indicators, market-wide screens and signal backtests. 91 tools, read-only, every figure dated.
 
 - **Server URL:** `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP, OAuth sign-in)
 - **Setup page:** https://eqdoc.com/mcp
@@ -123,7 +123,7 @@ A client that only speaks stdio: `npx mcp-remote https://mcp.eqdoc.com/mcp`. It 
 
 More in [`examples/prompts.md`](examples/prompts.md).
 
-## Tools (86)
+## Tools (91)
 
 The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS.md).
 
@@ -142,7 +142,7 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 
 | Tool | What it does | Example question |
 |---|---|---|
-| `financials` | Profit and loss, balance sheet or cash flow, by year or by quarter, and the balance sheet at the half-year, as filed. | Show HDFC Bank's quarterly results for the last two years. |
+| `financials` | Profit and loss, balance sheet or cash flow, by year, quarter or half-year, as filed. | Show HDFC Bank's quarterly results for the last two years. |
 | `dividends` | Every dividend with its date and amount, and the total for each financial year. | How much dividend has ITC paid in the last five years? |
 | `corporate_actions` | One company's dividends, splits, bonuses, buybacks, rights issues and mergers with their dates; or the ex-dates coming up across the market. | Which companies go ex-dividend in the next two weeks, and has Infosys had a buyback? |
 | `segments` | Revenue and profit of each business segment, by year. | How much of Reliance's profit comes from retail? |
@@ -232,6 +232,8 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 | `signal_backtest` | How a chart signal or pattern fared in the past, market-wide or for one company with each dated signal: win rate, returns, excess over the Nifty. | Backtest a Supertrend flip up over the last 5 years at a 10-session horizon. |
 | `price_screen` | Ranked lists across the market: new 52-week highs and lows, top gainers and losers over a chosen period. | Which large-cap stocks gained the most this year? |
 | `rank_on_criteria` | Ranks a group on five stated measures: profit growth, ROE, debt, valuation against its own history, one-year return. A ranking, not a recommendation. | Rank the Nifty Bank members on growth, ROE, asset quality, valuation and return. |
+| `find_companies_by_product` | Which listed companies make or sell a product, found in their own business descriptions and filings, most central first. | Which listed companies make lithium-ion cells? |
+| `find_alternatives` | Alternatives to a company: listed companies whose own business description reads most like its, with the products they share. | What are the alternatives to CP Plus? |
 
 ### EqScore
 
@@ -257,6 +259,14 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 | Tool | What it does | Example question |
 |---|---|---|
 | `send_feedback` | Send feedback or report a problem to the eqdoc team, only when you ask. The one tool that sends something out. | Tell eqdoc that the dividend yield for ITC looks wrong on the snapshot. |
+
+### Your account
+
+| Tool | What it does | Example question |
+|---|---|---|
+| `account_credits` | Your eqdoc credits for the month: used (Desk, MCP and API together), the limit, what is left and when they reset. Costs 0 credits. | How many eqdoc credits do I have left this month? |
+| `whats_new` | What changed in eqdoc since you last connected, as dated releases, and which of your own earlier failed calls now work. Costs 0 credits. | What's new in eqdoc since I last connected? |
+| `eqdoc_version` | The eqdoc release and build you are connected to, for a bug report. Costs 0 credits. | Which version of eqdoc MCP am I on? |
 
 ## Playbooks
 
