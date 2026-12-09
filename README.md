@@ -289,6 +289,15 @@ The server also ships prompts (MCP prompts) that walk your assistant through a c
 - Last traded prices are delayed snapshots refreshed about every five minutes in market hours, each with its IST time; there is no tick stream and no intraday bars.
 - Not investment advice. Rankings and scores describe data; they are not a recommendation to buy or sell.
 
+## Identifying companies
+
+- Every tool that takes a company takes any of three names for it: the NSE symbol (`RELIANCE`), the BSE scrip code (`500325`) or the ISIN (`INE002A01018`), in upper or lower case.
+- An ISIN needs no lookup first. Lists take ISINs too, mixed with symbols: `symbols` in `compare` and `peers`, the `holdings` sent to `portfolio_review`, and an `analyze` universe.
+- An ISIN a company carried before a split or a face-value change still finds that company.
+- `search_company` finds a company by name, initials, a former name or a close misspelling, and puts the company that carries an ISIN first.
+- An ISIN that no listed company carries is answered "No listed company with ISIN INE000A00000 is in eqdoc's data." and uses no credits.
+- A symbol for a company that is not listed today, or one that names no company, is answered "XYZ is not in eqdoc's coverage. eqdoc covers currently listed NSE and BSE companies." (with the company's name when it is known) and uses no credits.
+
 ## Coverage and freshness
 
 - About 5,700 listed NSE and BSE companies.
@@ -298,20 +307,26 @@ The server also ships prompts (MCP prompts) that walk your assistant through a c
 
 ## Limits
 
-Per reader per day (resets at midnight IST): 500 data calls, 50 screens, 100 price histories, 100 analyses, 20 rule backtests, 30 downloads (Excel or CSV files), 10 feedback messages.
+Monthly credits: usage is held to credits, not to a daily count of calls. An account has 15,000 credits a month, shared with its Desk questions, and they reset on the 1st of each month. A plain lookup costs 1 credit, a screen, a comparison or an analysis 3, a search of the filings, a backtest or a file 5. When they are used up, a call is refused with: "You've used this month's N credits. They reset on <date>. Ask us for a top-up at support@eqdoc.com." There is no daily limit on ordinary calls.
 
-What counts against each daily limit: screens: `screen`, `technicals_screen`, `signal_screen`, `indicator_screen`, `signal_backtest`, `price_screen`, `market_movers`, `market_breadth`, `sector_moves`; price histories: `price_history`, `price_change`; analyses: `analyze`; rule backtests: `rule_backtest`; downloads: `export_workbook`; feedback messages: `send_feedback`. Every call is also a data call. A download is an Excel workbook, or a CSV file from `financials`, `price_history`, `shareholding`, `screen`, `analyze`, `deals`, `insider_trades`, `index_members` (`format: "csv"`), or reading one listed filing's PDF with `read` in `documents` or `filings`.
+Every answer that costs credits ends with a line such as "eqdoc credits: 1 used · 14,999 left this month", and its `_meta` carries credits_charged, credits_refunded, credits_used, credits_left and credits_limit. A call that reads a whole index, a sector or the market can cost more than one that reads one company. A call that fails on eqdoc's side is refunded, and the line says so. `account_credits` gives the month's balance at no cost.
 
-A call over a daily limit is refused with: "You have used today's N eqdoc MCP <kind> calls. The count resets at midnight IST." A call refused for the day spends no daily count, but it still uses its share of that minute's budget; wait for the reset.
+Daily guards that remain (per reader, resets at midnight IST): 50 screens, 100 analyses, 20 rule backtests, 10 feedback messages.
 
-Per minute: a budget of 30 units. A lookup weighs 1, a screen, comparison or valuation history 3, an analysis or a file 5. At most 6 calls in flight at once, and at most 10 calls in one batch. Over the limit, the call is refused with: "Too many calls this minute. Retry in N seconds." Wait that long, then retry.
+What counts against each daily guard: screens: `screen`, `technicals_screen`, `signal_screen`, `indicator_screen`, `signal_backtest`, `price_screen`, `market_movers`, `market_breadth`, `sector_moves`; analyses: `analyze`; rule backtests: `rule_backtest`; feedback messages: `send_feedback`. Downloads (an Excel workbook, or a CSV file from `financials`, `price_history`, `shareholding`, `screen`, `analyze`, `deals`, `insider_trades`, `index_members` with `format: "csv"`, or reading one listed filing's PDF with `read` in `documents` or `filings`) and price histories have no daily cap; they cost credits.
+
+A call over a daily guard is refused with: "You have used today's N eqdoc MCP <kind> calls. The count resets at midnight IST." A call refused for the day spends no daily count, but it still uses its share of that minute's budget; wait for the reset.
+
+Per minute: a budget of 120 units. A lookup weighs 1, a screen, comparison or valuation history 3, an analysis or a file 5. At most 12 calls in flight at once, and at most 10 calls in one batch. Over the limit, the call is refused with: "Too many calls this minute. Retry in N seconds." Wait that long, then retry.
 
 ## Access, disconnecting and your data
 
 - **Sign-in**: an access token lasts 1 hour and your app refreshes it for you; a refresh token lasts 30 days, then your app asks you to sign in again.
-- **Disconnect**: remove eqdoc from your assistant's connector or MCP settings. In Claude or ChatGPT, open the connector and remove it; in Claude Code run `claude mcp remove eqdoc`; in Codex run `codex mcp remove eqdoc`; in Gemini, custom connectors are not listed under Installed on the Connectors page, so open Settings, then Developer Mode, then Choose an app, and remove eqdoc there; in Gemini CLI, Antigravity, Cursor or VS Code, delete the eqdoc entry from the config file; in Perplexity, open the connector and remove it. To end the access on eqdoc's side too, write to support@eqdoc.com from your account's email.
+- **Disconnect**: remove eqdoc from your assistant's connector or MCP settings. In Claude or ChatGPT, open the connector and remove it; in Claude Code run `claude mcp remove eqdoc`; in Codex run `codex mcp remove eqdoc`; in Gemini, custom connectors are not listed under Installed on the Connectors page, so open Settings, then Developer Mode, then Choose an app, and remove eqdoc there; in Gemini CLI, Antigravity, Cursor, VS Code, Windsurf or Zed, delete the eqdoc entry from the config file; in Perplexity, open the connector and remove it; in Cline remove eqdoc from MCP Servers; in Copilot Studio remove the tool from the agent; in n8n delete the MCP Client Tool node and its credential. To end the access on eqdoc's side too, write to support@eqdoc.com from your account's email.
 - **Logging**: eqdoc records each tool call (your account, the app, the tool, its arguments, the outcome and the response) to run the service and apply the limits. It does not receive your conversation with the AI app, only the tool calls the app makes. Sign-in tokens are not written to these records, and your IP address only as a salted hash.
 - **Questions, problems, a connection ended**: support@eqdoc.com. Inside a conversation, `send_feedback` sends the team a message, but only when you ask for it.
+
+For AI agents and MCP clients, a short help file (connecting, naming companies, limits and credits, error messages and what to do): https://eqdoc.com/agents.md
 
 ## Requests and problems
 

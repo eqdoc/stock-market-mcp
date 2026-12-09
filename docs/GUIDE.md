@@ -1,6 +1,6 @@
 # eqdoc MCP server: guide
 
-eqdoc serves Indian listed-company data (NSE and BSE) to AI assistants over MCP. Server URL: `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP). 91 tools, all read-only except `send_feedback`, which sends a message to the eqdoc team only when the user explicitly asks. Start with `search_company` to find a symbol. Every tool's inputs are listed under "Tool inputs" below.
+eqdoc serves Indian listed-company data (NSE and BSE) to AI assistants over MCP. Server URL: `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP). 91 tools, all read-only except `send_feedback`, which sends a message to the eqdoc team only when the user explicitly asks. Name a company by NSE symbol, BSE code or ISIN (see "Identifying companies"); `search_company` finds one by name. Every tool's inputs are listed under "Tool inputs" below.
 
 Filed data and end-of-day closes, dated. last_price (where shown): a snapshot refreshed about every five minutes in market hours, with IST time; not a tick stream, not for timing orders. Flag a stalled, not_current or unread price_status. Figures as filed / computed by eqdoc; not investment advice. This holds for every tool and is not repeated in each tool's description.
 
@@ -131,6 +131,15 @@ A client that only speaks stdio: `npx mcp-remote https://mcp.eqdoc.com/mcp`. It 
 - Last traded prices are delayed snapshots refreshed about every five minutes in market hours, each with its IST time; there is no tick stream and no intraday bars.
 - Not investment advice. Rankings and scores describe data; they are not a recommendation to buy or sell.
 
+## Identifying companies
+
+- Every tool that takes a company takes any of three names for it: the NSE symbol (`RELIANCE`), the BSE scrip code (`500325`) or the ISIN (`INE002A01018`), in upper or lower case.
+- An ISIN needs no lookup first. Lists take ISINs too, mixed with symbols: `symbols` in `compare` and `peers`, the `holdings` sent to `portfolio_review`, and an `analyze` universe.
+- An ISIN a company carried before a split or a face-value change still finds that company.
+- `search_company` finds a company by name, initials, a former name or a close misspelling, and puts the company that carries an ISIN first.
+- An ISIN that no listed company carries is answered "No listed company with ISIN INE000A00000 is in eqdoc's data." and uses no credits.
+- A symbol for a company that is not listed today, or one that names no company, is answered "XYZ is not in eqdoc's coverage. eqdoc covers currently listed NSE and BSE companies." (with the company's name when it is known) and uses no credits.
+
 ## Coverage and freshness
 
 - About 5,700 listed NSE and BSE companies.
@@ -142,13 +151,15 @@ A client that only speaks stdio: `npx mcp-remote https://mcp.eqdoc.com/mcp`. It 
 
 Monthly credits: usage is held to credits, not to a daily count of calls. An account has 15,000 credits a month, shared with its Desk questions, and they reset on the 1st of each month. A plain lookup costs 1 credit, a screen, a comparison or an analysis 3, a search of the filings, a backtest or a file 5. When they are used up, a call is refused with: "You've used this month's N credits. They reset on <date>. Ask us for a top-up at support@eqdoc.com." There is no daily limit on ordinary calls.
 
+Every answer that costs credits ends with a line such as "eqdoc credits: 1 used · 14,999 left this month", and its `_meta` carries credits_charged, credits_refunded, credits_used, credits_left and credits_limit. A call that reads a whole index, a sector or the market can cost more than one that reads one company. A call that fails on eqdoc's side is refunded, and the line says so. `account_credits` gives the month's balance at no cost.
+
 Daily guards that remain (per reader, resets at midnight IST): 50 screens, 100 analyses, 20 rule backtests, 10 feedback messages.
 
 What counts against each daily guard: screens: `screen`, `technicals_screen`, `signal_screen`, `indicator_screen`, `signal_backtest`, `price_screen`, `market_movers`, `market_breadth`, `sector_moves`; analyses: `analyze`; rule backtests: `rule_backtest`; feedback messages: `send_feedback`. Downloads (an Excel workbook, or a CSV file from `financials`, `price_history`, `shareholding`, `screen`, `analyze`, `deals`, `insider_trades`, `index_members` with `format: "csv"`, or reading one listed filing's PDF with `read` in `documents` or `filings`) and price histories have no daily cap; they cost credits.
 
 A call over a daily guard is refused with: "You have used today's N eqdoc MCP <kind> calls. The count resets at midnight IST." A call refused for the day spends no daily count, but it still uses its share of that minute's budget; wait for the reset.
 
-Per minute: a budget of 30 units. A lookup weighs 1, a screen, comparison or valuation history 3, an analysis or a file 5. At most 6 calls in flight at once, and at most 10 calls in one batch. Over the limit, the call is refused with: "Too many calls this minute. Retry in N seconds." Wait that long, then retry.
+Per minute: a budget of 120 units. A lookup weighs 1, a screen, comparison or valuation history 3, an analysis or a file 5. At most 12 calls in flight at once, and at most 10 calls in one batch. Over the limit, the call is refused with: "Too many calls this minute. Retry in N seconds." Wait that long, then retry.
 
 ## Access, disconnecting and your data
 
@@ -169,7 +180,7 @@ An answer is often built from several reads. When one of them fails, the tool sa
 
 ### Calls are also limited per minute (2026-11-11)
 
-Besides the monthly credits, each reader has a budget of 30 units a minute. A plain lookup costs 1, a screen, a comparison or a valuation history costs 3, and an analysis or a file costs 5. No more than 6 calls run at once. A call over the limit is refused with "Too many calls this minute. Retry in N seconds." so your assistant knows how long to wait before it tries again, and a refused call does not use up any credits or daily guards.
+Besides the monthly credits, each reader has a budget of 120 units a minute. A plain lookup costs 1, a screen, a comparison or a valuation history costs 3, and an analysis or a file costs 5. No more than 12 calls run at once. A call over the limit is refused with "Too many calls this minute. Retry in N seconds." so your assistant knows how long to wait before it tries again, and a refused call does not use up any credits or daily guards.
 
 ### Usage is held to monthly credits, not a daily count (2026-12-04)
 
@@ -177,7 +188,7 @@ There is no daily limit on ordinary calls. Each call costs credits (a plain look
 
 ## Playbooks
 
-Eight MCP prompts (`prompts/list`, `prompts/get`): short recipes for questions that take several tools. Get one when the question matches, then follow it. The same text the eqdoc.com Desk follows.
+The playbooks are 9 MCP prompts (`prompts/list`, `prompts/get`): short recipes for questions that take several tools. Get one when the question matches, then follow it. The same text the eqdoc.com Desk follows.
 
 ### `playbook_technicals`: Technical readings: indicators, crosses, Fibonacci, support and resistance, trendlines
 
@@ -201,13 +212,14 @@ Arguments: `company` (optional), `date` (optional), `question` (optional).
 
 ```
 PLAYBOOK why_moved: Why did a share, or the top movers, move
-1. Resolve the company asked about with search_company; read the move with price_change. Top gainers or losers: market_movers (market cap of at least ₹500 crore, say so), explaining the largest three at most.
+1. Resolve the company asked about with search_company; the move: price_change. Top gainers or losers: market_movers (market cap of at least ₹500 crore, say so), the largest three at most.
 2. Count the move in sessions (sessions_between, session_note), never calendar days.
-3. what_moved on the day asked about (the latest settled session if none): filings that day, the sector's median move, institutional flows; then filing_events around it, or event_timeline for a window of dated events. A market-wide move: sector_moves and institutional_flows.
-4. News: a web news search, if your client has one, for each company explained (name, symbol, day). If it cannot be read (older than seven days, or no news source), say so, never that none was reported.
-Always: Say what you checked. Name the publisher of a news cause; it is from the web.
-Never: State a cause no source states; say none is on record. Name a news-aggregator site.
-Answer shape: The move (size, both closes and dates, sessions), what coincided, then the cause as its source states it, or none on record.
+3. what_moved on the day asked about (the latest settled session if none): filings that day, the sector's median move, institutional flows; then filing_events around it, or event_timeline for a window. Market-wide: sector_moves, institutional_flows.
+4. Also search_filings from six months before a window: orders, bans, penalties, rating actions, auditor exits.
+5. News: a web news search, if your client has one, per company explained (name, symbol, day). If unreadable (older than seven days, or no source), say so, never that none was reported.
+Always: Say what you checked. Name a news cause's publisher; it is from the web.
+Never: State a cause no source states; say none is on record only after that search. Name a news-aggregator site.
+Answer shape: The move (size, both closes and dates, sessions), what coincided, then the cause as its source states it.
 ```
 
 ### `playbook_ipo_note`: An IPO note: offer document, subscription, issue price and listing
@@ -468,13 +480,13 @@ Answer shape: The filed cause with date and link, the change in points, any seco
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 
 ### `peers`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 
 ### `sector_overview`
 
@@ -491,13 +503,13 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 
 ### `financials`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 | `statement` | yes | pnl / balance_sheet / cash_flow | - |
 | `period` | no | annual / quarterly / half_year | default "annual" |
 | `years` | no | integer | 1..12; default 5 |
@@ -509,14 +521,14 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 | `years` | no | integer | 1..12; default 5 |
 
 ### `corporate_actions`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | no | string | one company; omit it with upcoming_days for the whole market; up to 20 chars |
+| `symbol` | no | string | one company or ISIN; omit it with upcoming_days for the whole market; up to 20 chars |
 | `years` | no | integer | with a symbol: how far back, in years; 1..10; default 5 |
 | `upcoming_days` | no | integer | ex-dates from today through this many days ahead (1 to 60); with no symbol it lists the whole market, and 14 days if you give types alone; 1..60 |
 | `types` | no | array of string | with upcoming_days: dividend, split, bonus, rights, buyback, income, merger, spinoff; omit for all |
@@ -526,27 +538,27 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 | `years` | no | integer | 1..5; default 3 |
 
 ### `quarter_changes`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 
 ### `disclosed_kpis`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 | `kpis` | no | array of string | the figures wanted, e.g. ["order book", "GNPA", "cash"]; omit for all |
 
 ### `export_workbook`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 | `basis` | no | c / s | c consolidated, s standalone; default consolidated, else standalone where a company files no consolidated statements |
 | `years` | no | integer | 1..12; default 12 |
 
@@ -554,7 +566,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
 | `symbols` | no | array of string, 1-8 | - |
 | `sector` | no | string | a SEBI sector or industry name (list_sectors); up to 80 chars |
 | `index` | no | string | an index by name, e.g. Nifty 50; up to 60 chars |
@@ -564,7 +576,7 @@ No inputs.
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `driver` | no | string | the driver and its move in words, as the reader put it; up to 120 chars |
-| `symbols` | no | array of string, 1-15 | up to 15 company symbols (search_company finds them) |
+| `symbols` | no | array of string, 1-15 | up to 15 companies: NSE/BSE codes or ISINs |
 | `sector` | no | string | one sector or industry name (list_sectors); up to 80 chars |
 | `top_n` | no | integer | companies per industry for a driver (default 4) or in the sector (default 8); 1..15 |
 | `lines` | no | array of string | the P&L lines to measure; omit to take the driver's lines for each industry |
@@ -576,7 +588,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 | `fiscal_year` | no | integer | one fiscal year, the year it ends in (2026 for April 2025 to March 2026); 2020..2100 |
 | `years` | no | integer | how many of the latest filed years (default 3); 1..6 |
 | `topic` | no | environment / workforce / governance / complaints / community | only this group of figures |
@@ -585,31 +597,31 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 
 ### `profit_quality`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 
 ### `implied_growth`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 
 ### `case_for_against`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 
 ### `bank_metrics`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 
 ### `bank_group`
 
@@ -624,7 +636,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
 | `since` | no | string | YYYY-MM-DD |
 | `until` | no | string | YYYY-MM-DD |
 | `client` | no | string | awarding party words, e.g. Ministry of Defence, NHAI, railway; up to 80 chars |
@@ -651,7 +663,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 | `from` | no | string | first day (default 90 days before until) |
 | `until` | no | string | last day (default the latest settled session) |
 | `days` | no | integer | look-back in days when from is not given (default 90); 1..400 |
@@ -661,7 +673,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 | `days` | no | integer | how far back; leave it out for 90 days, widened when they hold no results filing; 1..3650 |
 | `kind` | no | string | a category to keep, e.g. results, board meeting, credit rating, dividend; up to 40 chars |
 | `page` | no | integer | 1..200; default 1 |
@@ -673,7 +685,7 @@ No inputs.
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `query` | yes | string | up to 300 chars |
-| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
 | `limit` | no | integer | 1..8; default 5 |
 | `from_date` | no | string | only filings dated on or after this day, YYYY-MM-DD: for 'last N months' or 'latest quarter' questions |
 | `to_date` | no | string | only filings dated on or before this day, YYYY-MM-DD |
@@ -683,7 +695,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 | `kind` | no | call_summaries / promises / said_and_done | call_summaries (default), promises or said_and_done; default "call_summaries" |
 
 ### `results_calendar`
@@ -691,7 +703,7 @@ No inputs.
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `days` | no | integer | 1..60; default 14 |
-| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
 | `page` | no | integer | 1..200; default 1 |
 | `page_size` | no | integer | 10..100; default 50 |
 | `min_mcap_cr` | no | number | market-wide: only companies with a market cap at or above this, in ₹ crore; 0..10000000 |
@@ -700,13 +712,13 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 
 ### `documents`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 | `kind` | no | annual_report / presentation / transcript / rating / all | default "all" |
 | `years` | no | integer | 1..15; default 5 |
 | `read` | no | string | read ONE listed filing's PDF: pass a link from this company's list when the filing is listed but not found by search_filings (filed minutes ago, a scan, an older document); up to 600 chars |
@@ -716,7 +728,7 @@ No inputs.
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `types` | no | array of string | event types to include; omit for all |
-| `symbols` | no | array of string | a watchlist of NSE tickers; omit for the whole market |
+| `symbols` | no | array of string | a watchlist of symbols or ISINs; omit for the whole market |
 | `index` | no | string | an index by name ('NIFTY 50'): only its members; not with symbols; up to 40 chars |
 | `adverse_only` | no | boolean | - |
 | `days` | no | integer | 1..400; default 30 |
@@ -741,13 +753,13 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 
 ### `track_record`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
 | `status` | no | kept / slipped / missed / pending | - |
 | `limit` | no | integer | 1..50; default 15 |
 
@@ -764,6 +776,8 @@ No inputs.
 | `order` | no | best / worst | default "best" |
 | `measure` | no | profit / revenue | default "profit" |
 | `limit` | no | integer | 1..50; default 10 |
+| `price_reaction` | no | boolean | true for the post-earnings drift (PEAD) screen: results that pass a stated surprise proxy (no analyst estimates are held), the price reaction over the two sessions they became known and the drift since, each against the Nifty 50, with the results filing |
+| `min_market_cap_cr` | no | number | with price_reaction: the market-cap floor in crore rupees; default 500, 0 for none; 0..10000000 |
 
 ### `results_lists`
 
@@ -776,14 +790,14 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 | `days` | no | integer | 7..730; default 120 |
 
 ### `people_changes`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker or BSE code for one company; omit for a market-wide scan; up to 20 chars |
+| `symbol` | no | string | NSE/BSE code or ISIN for one company; omit for a market-wide scan; up to 20 chars |
 | `role` | no | value | role filter: ceo, managing_director (md), cfo, company_secretary (cs), auditor, chairman, executive_director (ed), non_executive_director (ned), independent_director (id), director, key_managerial_person (kmp), c_suite, board, or comma/'or'-separated list like 'CFO or auditor' |
 | `change_type` | no | value | change type filter: appointment (appointed/joined), reappointment, resignation (resigned), cessation, retirement (retired), removal (removed), completion_of_term (term_ended), death, exit/exits/left/departure, or comma/'or'-separated list |
 | `days` | no | integer | lookback window in days when since is not set (default 365 for one company, 90 market-wide); 1..1098 |
@@ -795,7 +809,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker or BSE code for one company; omit for market-wide upcoming events.; up to 20 chars |
+| `symbol` | no | string | NSE/BSE code or ISIN for one company; omit for market-wide upcoming events.; up to 20 chars |
 | `horizon_days` | no | integer | Forward lookahead window in calendar days (1 to 180, default 60).; 1..180; default 60 |
 
 ### `filings_by_topic`
@@ -816,7 +830,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 | `quarters` | no | integer | 1..12; default 4 |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
@@ -825,7 +839,7 @@ No inputs.
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `text` | no | string | the pasted list as given; this or holdings; up to 30000 chars |
-| `holdings` | no | array of object | up to 150; this or text |
+| `holdings` | no | array of object | up to 150; symbol may be an ISIN; this or text |
 
 ### `holders`
 
@@ -838,7 +852,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
 | `days` | no | integer | 1..90; default 30 |
 | `page` | no | integer | 1..500; default 1 |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
@@ -854,7 +868,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
 | `months` | no | integer | 1..12 |
 | `days` | no | integer | 1..90 |
 | `action` | no | buy / sell / pledge / release | - |
@@ -875,7 +889,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker (e.g. TCS), BSE code (e.g. 500325), or an index code or name (NIF50, "NIFTY 50", Sensex); up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code (TCS, 500325), ISIN, or an index code or name (NIF50, "NIFTY 50", Sensex); up to 20 chars |
 | `from` | no | string | YYYY-MM-DD |
 | `to` | no | string | YYYY-MM-DD |
 | `days` | no | integer | the last N calendar days up to `to` (default 90); ignored when from is given; 1..1830 |
@@ -888,7 +902,7 @@ No inputs.
 | `kind` | yes | policy_rates / rate_reaction / equity_vs_fd / fx_rates / inflation | - |
 | `series` | no | array of string | policy_rates: which series, from repo, reverse_repo, sdf, msf, bank_rate, crr, slr, wadtdr_fresh, wadtdr_outstanding, td_1_3y_low, td_1_3y_high, gsec_10y, cpi_yoy (default the seven policy rates); rate_reaction: crr, else the repo |
 | `since` | no | string | - |
-| `instrument` | no | string | an index (e.g. NIFTY 50) or a symbol, for rate_reaction and equity_vs_fd; up to 40 chars |
+| `instrument` | no | string | an index (e.g. NIFTY 50) or a symbol or ISIN, for rate_reaction and equity_vs_fd; up to 40 chars |
 | `from` | no | string | - |
 | `to` | no | string | - |
 | `currency` | no | value | fx_rates: USD (default), EUR, GBP, JPY, AED, IDR or RUB; a list for several |
@@ -904,14 +918,14 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 
 ### `pattern_record`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `pattern` | no | string | the pattern's name in words, e.g. 'bullish engulfing'; omit it, with a symbol, to rank that company's patterns; up to 60 chars |
-| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
 | `index` | no | string | with a pattern and no symbol: rank this index's members on their own record of the pattern ('NIFTY 50', 'Bank Nifty') |
 | `sector` | no | string | with a pattern and no symbol: rank this sector's or industry's members ('banks', 'pharma') |
 | `family` | no | candlestick / chartpattern / indicator | with a symbol and no pattern: rank only that family of the company's patterns, all of them (candlestick shapes, chart patterns such as triangles and head and shoulders, or indicator signals) |
@@ -921,7 +935,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker, BSE code, or an index code or name (RELIANCE, NIF50, NIFBAN, SNSXSENSEX, Nifty 50, Bank Nifty) |
+| `symbol` | yes | string | NSE/BSE code, ISIN, or an index code or name (RELIANCE, NIF50, NIFBAN, SNSXSENSEX, Nifty 50, Bank Nifty) |
 | `timeframe` | no | daily / weekly / monthly | bar size the indicators run on (default daily). Weekly and monthly bars are built from the daily ones (first open, highest high, lowest low, last close, summed volume, dated the last session) and every indicator is computed on them, so a 50-day average becomes a 50-bar one; a figure needing more bars than held is null with its reason. The answer carries timeframe, bars and partial_bar (true while the last week or month is still running) |
 | `fib_from` | no | string | Fibonacci anchor date YYYY-MM-DD, given with fib_to: the swing runs from the session nearest this date to the one nearest fib_to. A date outside the price record gives a null Fibonacci block with its reason |
 | `fib_to` | no | string | Fibonacci anchor date YYYY-MM-DD, given with fib_from |
@@ -932,14 +946,14 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 | `days` | no | integer | 1..400; default 30 |
 
 ### `price_change`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `instrument` | yes | string | an index in words (Nifty 50, Bank Nifty, Sensex, India VIX) or a company: symbol or name; up to 60 chars |
+| `instrument` | yes | string | an index in words (Nifty 50, Bank Nifty, Sensex, India VIX) or a company: symbol, ISIN or name; up to 60 chars |
 | `period` | no | string | the window as a person says it: '1 week', '5 sessions', '3 months', '1 year', 'ytd', 'FY2025'; or give from (and to) instead; up to 40 chars |
 | `from` | no | string | YYYY-MM-DD |
 | `to` | no | string | YYYY-MM-DD |
@@ -964,7 +978,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 | `date` | no | string | YYYY-MM-DD; omit for the latest session |
 
 ### `market_movers`
@@ -1010,7 +1024,7 @@ No inputs.
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `index` | no | string | an NSE or BSE index by name, e.g. NIFTY 50, Bank Nifty, SENSEX, NIFTY SMALLCAP 250, BSE Capital Goods; up to 60 chars |
-| `symbol` | no | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
 | `limit` | no | integer | members to list, largest first; the default is 60. A number at or above the index's member count lists them all; 1..2000 |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
@@ -1034,7 +1048,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbols` | no | array of string, 1-50 | NSE tickers or BSE codes; delisted names work. Give exactly one of symbols, index, sector |
+| `symbols` | no | array of string, 1-50 | NSE/BSE codes or ISINs; delisted names work. Give exactly one of symbols, index, sector |
 | `index` | no | string | an index by name ('NIFTY 50', 'Bank Nifty'): its largest members by market cap; up to 60 chars |
 | `sector` | no | string | a sector or industry by name ('banks', 'pharma'): its largest members by market cap; up to 60 chars |
 | `top` | no | integer | for index or sector: how many of the largest members (default all of them, at most 50); 1..50 |
@@ -1077,6 +1091,8 @@ Other tools point here for exact names: `analyze` reads datasets, sector and ind
 | `validate_only` | no | boolean | dry-run validation at 0 quota |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
+Send the spec's keys as the arguments themselves (`universe`, `columns`, `filter`, `rank`, `limit`, ...). A client that wraps them in a single `spec` field, as an object or as JSON text, is read the same; a key given beside `spec` wins. The full grammar is the resource `eqdoc://docs/analyze-spec`.
+
 ### `technicals_screen`
 
 | Input | Required | Type | Note |
@@ -1112,7 +1128,7 @@ Other tools point here for exact names: `analyze` reads datasets, sector and ind
 | `conditions` | yes | array of object, 1-5 | - |
 | `combine` | no | and / or | - |
 | `date` | no | string | scan day YYYY-MM-DD (omit for latest) |
-| `symbols` | no | array of string, 1-100 | up to 100 symbols (defaults liquid to 'all') |
+| `symbols` | no | array of string, 1-100 | up to 100 symbols or ISINs (defaults liquid to 'all') |
 | `index` | no | string | an index by name ('NIFTY 50', 'Bank Nifty', 'NIFTY IT'); only that index's members, as the index lists them |
 | `sector` | no | string | sector or industry name ('pharma', 'banks') |
 | `min_market_cap_cr` | no | number | min market cap, ₹ cr; 0..10000000 |
@@ -1125,7 +1141,7 @@ Other tools point here for exact names: `analyze` reads datasets, sector and ind
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `signal` | yes | string | the signal or chart pattern in words or alias: 'Supertrend flip up', 'bullish engulfing', 'head and shoulders', 'golden cross'; up to 80 chars |
-| `symbol` | no | string | ONE company (NSE ticker or BSE code): restricts the backtest to its own past signals and lists each with its date and what followed; up to 20 chars |
+| `symbol` | no | string | ONE company (NSE/BSE code or ISIN): restricts the backtest to its own past signals and lists each with its date and what followed; up to 20 chars |
 | `side` | no | bull / bear / neutral | only this side of a signal that has both ('engulfing') |
 | `horizon` | no | 1 / 5 / 10 / 21 | sessions after the signal at which the outcome is judged; default 5 |
 | `from` | no | string | first signal date, YYYY-MM-DD (default 5 years before the end) |
@@ -1170,7 +1186,7 @@ Other tools point here for exact names: `analyze` reads datasets, sector and ind
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code (search_company finds it); up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN (search_company finds it); up to 20 chars |
 | `also` | no | array of string | other words for what it makes, e.g. ['CCTV cameras'] |
 | `n` | no | integer | alternatives to list; 1..15; default 8 |
 
@@ -1178,7 +1194,7 @@ Other tools point here for exact names: `analyze` reads datasets, sector and ind
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE ticker or BSE code; up to 20 chars |
+| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
 
 ### `sector_scores`
 

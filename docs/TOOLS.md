@@ -4,7 +4,7 @@
 
 ### `search_company`
 
-Find Indian listed companies (NSE/BSE) by name, ticker, BSE code (500325 is Reliance), initials (SBI) or a former name, or a close misspelling ("relaince" gives Reliance, said to be a spelling in match_note), with the larger company first ("&" and "and" match each other), and the stock indices (Nifty 50, Bank Nifty, Sensex, sector indices) by name or code. Returns up to 20 matches with symbol, name, sector and industry as eqdoc.com shows them; an index has type "index" and its code (e.g. NIF50) is what price_history takes.
+Find Indian listed companies (NSE/BSE) by name, ticker, BSE code (500325 is Reliance), ISIN (INE002A01018 is Reliance), initials (SBI) or a former name, or a close misspelling ("relaince" gives Reliance, said to be a spelling in match_note), with the larger company first ("&" and "and" match each other), and the stock indices (Nifty 50, Bank Nifty, Sensex, sector indices) by name or code. Returns up to 20 matches with symbol, name, sector and industry as eqdoc.com shows them; an index has type "index" and its code (e.g. NIF50) is what price_history takes.
 
 - **Inputs**: `query`: string (up to 80 chars)
 - **Limits**: costs 1 credit of your monthly credits
@@ -102,7 +102,7 @@ Example output (trimmed):
 Screen listed companies with conditions (e.g. "Market Capitalization > 10000 AND Return on equity > 20 AND Debt to equity < 0.5") for a ranked shortlist. Supports AND/OR/brackets, numeric (> >= < <= = != BETWEEN), IS NOT NULL / HAS VALUE, text (= != IN), strict: true (exclude missing/undisclosed fields), sort, group_by ("sector"|"industry"), universe ("all"|"psu"), pagination (limit up to 50, offset), format "csv", and point-in-time as_of (YYYY-MM-DD). Rows carry quality flags. Full grammar & flags: eqdoc://docs/screen-grammar or describe_data(topic: 'screen_grammar'); fields: describe_data(topic: 'screen_fields').
 
 - **Inputs**: `query`: string (up to 2000 chars); `limit` (optional): integer (1..50), default 15; `top_n` (optional): integer (1..50); `offset` (optional): integer (0..10000), default 0; `sort` (optional): string (up to 80 chars); `group_by` (optional): sector | industry; `per_group` (optional): integer (1..10); `universe` (optional): all | psu; `strict` (optional): boolean; `as_of` (optional): string; `format` (optional): json | csv, default "json"
-- **Limits**: costs 1 credit of your monthly credits; also counts against 50 screens a day; 50 companies a call
+- **Limits**: costs 1 credit of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 50 screens a day; 50 companies a call
 
 Example call:
 
@@ -194,7 +194,7 @@ Example output (trimmed):
 
 ### `event_timeline`
 
-ONE CALL for "why did this share move" and "line up its orders, results and filings against the price": a dated list with one row for each trading day in the window that has an event or a big move. Each row: the close, the day's percent change, the Nifty 50's and the sector's median change that day, and the events that day (orders won: client, value, type, link; results; every event filed after 15:30 IST counted on the NEXT trading day; credit-rating actions; management changes; other material filings by category, never routine ones), and the flag big_move_no_filing on a move of 3 percent or more (big_move_pct) with no event behind it. Also the window's totals: the share's return against the Nifty 50's, beta and correlation, and counts per event type. It sets dated events beside dated moves and never claims a cause; a flagged day means no event is on record, not that nothing happened. Default window the last 90 days, at most 400. A filing's link can be read with documents (read), and search_filings searches the filing text. what_moved is the one-day version of this, and filing_events lists a company's recent classified filings without the price moves. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
+ONE CALL for "why did this share move" and "line up its orders, results and filings against the price": one row per trading day in the window with an event or a big move: the close, the day's percent change, the Nifty 50's and the sector's median change, and that day's events (orders won: client, value, type, link; results; credit-rating actions; management changes; other material filings by category, never routine; anything filed after 15:30 IST counts on the NEXT trading day), and big_move_no_filing on a move of 3 percent or more (big_move_pct) with no event behind it. Totals: return against the Nifty 50, beta, correlation, counts per event type. before_window: adverse filings of the six months before (orders passed, bans, penalties, litigation, rating downgrades, auditor exits), which can still move the price in it. It lines up dates and never claims a cause; a flagged day means no event is on record, not that nothing happened. Default window the last 90 days, at most 400. Read a filing's link with documents (read); search_filings searches filing text. what_moved is the one-day version; filing_events lists recent classified filings without prices. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `from` (optional): string; `until` (optional): string; `days` (optional): integer (1..400); `big_move_pct` (optional): number (0.5..25)
 - **Limits**: costs 1 credit of your monthly credits
@@ -216,7 +216,7 @@ Example output (trimmed):
 Backtest a structured daily trading rule on historical NSE/BSE closes over up to 10 years (up to 50 symbols, an index, or a sector; omitting top tests all of them up to 50). Entry and exit rules are data (indicator comparisons or events), entered at the NEXT session's open after the signal. Returns trade count, win rate, strategy vs buy-and-hold and Nifty 50 returns, max drawdown, and up to 100 listed trades (statistics count all trades). Brokerage, taxes and slippage are NOT modelled. It is a record of what the rule did in the past, not a signal or a prediction. Full allowed indicator/event names, operators, caps and examples: MCP resource eqdoc://docs/rule-backtest-spec or describe_data(topic: 'rule_backtest_spec').
 
 - **Inputs**: `symbols` (optional): array of string, 1-50; `index` (optional): string (up to 60 chars); `sector` (optional): string (up to 60 chars); `top` (optional): integer (1..50); `entry`: object; `exit`: object; `years` (optional): number (..10); `from` (optional): string; `to` (optional): string
-- **Limits**: costs 5 credits of your monthly credits; also counts against 20 rule backtests a day
+- **Limits**: costs 5 credits of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 20 rule backtests a day
 
 Example call:
 
@@ -406,7 +406,7 @@ Example output (trimmed):
 Named shareholders across companies, from the latest shareholding filings: search a holder by name (query), or list one holder's holdings by the holder_id a search returned. Give one of the two: query or holder_id. At most 50 rows.
 
 - **Inputs**: `query` (optional): string (up to 80 chars); `holder_id` (optional): string (up to 120 chars)
-- **Limits**: costs 1 credit of your monthly credits
+- **Limits**: costs 1 credit of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows)
 
 Example call:
 
@@ -615,7 +615,7 @@ Example output (trimmed):
 Cross-company, time-series and aggregate analysis over EOD datasets via top-level SPEC: {version:2, universe, columns, filter?, rank?, limit?, aggregate?, output?, series?, exclude_low_base?, compact?, validate_only?}. Use compact:true on screens (~75% smaller). No default floors. JSON <=200 rows; for a whole index or a long list ask once with format csv: up to 6000, with up to 800 named symbols. 100/day (validate_only & refusals free). DSL: describe_data('analyze_spec').
 
 - **Inputs**: `version` (optional): value; `universe` (optional): value; `columns` (optional): value; `filter` (optional): value; `rank` (optional): value; `limit` (optional): integer (1..200); `aggregate` (optional): value; `output` (optional): rows | aggregate | series; `series` (optional): value; `exclude_low_base` (optional): boolean; `compact` (optional): boolean; `validate_only` (optional): boolean; `format` (optional): json | csv, default "json"
-- **Limits**: costs 3 credits of your monthly credits; also counts against 100 analyses a day; up to 200 rows a call, the total that passed in universe.matching; 25 seconds a call
+- **Limits**: costs 3 credits of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 100 analyses a day; up to 200 rows a call, the total that passed in universe.matching; 25 seconds a call
 
 Example call:
 
@@ -653,7 +653,7 @@ Example output (trimmed):
 Historical track record of chart patterns and indicator signals (entered at the next session's open), with 4 modes: (1) which stock in a group has the best record for a pattern: pattern + index or sector (no symbol) ranks every member on its own record (hit rate at horizon, default 5 sessions, and 1/5/10/21-session median moves; members with <10 outcomes listed separately); (2) symbol + family ('candlestick'|'chartpattern'|'indicator', no pattern): ranks all patterns of that family for the company; (3) pattern + symbol: ~5-year company record with every dated formation and outcome; (4) symbol only: ranks that company's patterns (min 5 outcomes), or pattern only: market-wide hit rate and 1/5/10/21-session median moves (and vs Nifty 50). Pattern names are in words ('bullish engulfing', 'hammer', 'MACD bullish cross', 'supertrend buy'). For date-range backtests with Nifty excess and yearly breakdown, see signal_backtest.
 
 - **Inputs**: `pattern` (optional): string (up to 60 chars); `symbol` (optional): string (up to 20 chars); `index` (optional): string; `sector` (optional): string; `family` (optional): candlestick | chartpattern | indicator; `horizon` (optional): 1 | 5 | 10 | 21
-- **Limits**: costs 3 credits of your monthly credits
+- **Limits**: costs 3 credits of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows)
 
 Example call:
 
@@ -691,7 +691,7 @@ Example output (trimmed):
 Screen an index, sector, or the market (all liquid names for Supertrend/SMA/RSI; top 250 by market cap otherwise) on ONE technical condition at the latest settled session: SMA position (sma_days), 50/200 golden or death cross (sessions), RSI 14 (threshold), near 52-week high/low (threshold %), volume spike vs 20-day average (threshold x), or daily Supertrend (10,3) position/flip (sessions, default 1). Returns up to 25 matches, counts, and excluded companies with reasons. For scanned chart signals see signal_screen; for multi-condition screens see indicator_screen.
 
 - **Inputs**: `condition`: above_sma | below_sma | golden_cross | death_cross | rsi_above | rsi_below | near_52w_high | near_52w_low | volume_spike | above_supertrend | below_supertrend | supertrend_flip_up | supertrend_flip_down; `index` (optional): string; `sector` (optional): string; `sma_days` (optional): 20 | 50 | 100 | 200; `sessions` (optional): integer (1..60); `threshold` (optional): number (0..1000)
-- **Limits**: costs 3 credits of your monthly credits; also counts against 50 screens a day; 25 companies a call
+- **Limits**: costs 3 credits of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 50 screens a day; 25 companies a call
 
 Example call:
 
@@ -710,7 +710,7 @@ Example output (trimmed):
 Companies where eqdoc's nightly chart-signal scan found a named signal on a date or within the last N sessions (default: latest). Returns match count, scan as-of session, scan coverage (liquid or all scanned names; NOT every listed company), and up to 50 rows by market cap (symbol, name, formed date, close, side, confidence 0-3). Covers 103 signals/patterns (candlesticks, indicator crosses, Supertrend/MACD/Ichimoku/OBV/PSAR, head & shoulders, double top/bottom, triangles, wedges, flags, cup & handle with forming/confirmed/failed state). Pass signal in words/alias (e.g. 'Supertrend flip up', 'MACD bullish cross', 'bullish engulfing'), or family 'chartpattern' for all daily/weekly chart patterns in one call. Optional index, sector, side, state, min_market_cap_cr. Full signal list: describe_data(topic: 'signals').
 
 - **Inputs**: `signal` (optional): string (up to 80 chars); `family` (optional): chartpattern; `date` (optional): string; `sessions` (optional): integer (1..20); `side` (optional): bull | bear | neutral; `state` (optional): forming | confirmed | failed; `liquid` (optional): liquid | all; `candles` (optional): curated | all; `index` (optional): string; `sector` (optional): string; `min_market_cap_cr` (optional): number (0..10000000); `limit` (optional): integer (1..50), default 50
-- **Limits**: costs 3 credits of your monthly credits; also counts against 50 screens a day; 50 companies a call
+- **Limits**: costs 3 credits of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 50 screens a day; 50 companies a call
 
 Example call:
 
@@ -729,7 +729,7 @@ Example output (trimmed):
 Screen the market or up to 100 symbols on 1-5 daily indicator conditions joined by and/or (e.g. RSI < 30, ADX > 25 AND close > sma200, MACD crossing macd_signal within 3 sessions). Condition: { left, op (<, <=, >, >=, between, crosses_above, crosses_below), right, right_high?, within_sessions? (1-20) } with indicator names ('close', 'rsi', 'adx', 'macd', 'sma200', 'supertrend', 'bollinger_upper', 'atr', ...) or { indicator, params, output }. Optional symbols, index, sector, min_market_cap_cr, liquid, compact. Full list: describe_data('signals').
 
 - **Inputs**: `conditions`: array of object, 1-5; `combine` (optional): and | or; `date` (optional): string; `symbols` (optional): array of string, 1-100; `index` (optional): string; `sector` (optional): string; `min_market_cap_cr` (optional): number (0..10000000); `liquid` (optional): liquid | all; `compact` (optional): boolean; `limit` (optional): integer (1..100)
-- **Limits**: costs 3 credits of your monthly credits; also counts against 50 screens a day; 50 companies a call
+- **Limits**: costs 3 credits of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 50 screens a day; 50 companies a call
 
 Example call:
 
@@ -748,7 +748,7 @@ Example output (trimmed):
 Historical performance of a scanned chart signal or pattern over a date range (default 5 years) at a horizon of 1, 5, 10, 21 sessions. Returns n, companies, win rate, mean/median return, excess over Nifty 50, worst/best, year-by-year table, and chart-pattern target-hit rate. ONE COMPANY: give symbol to get dated `occurrences` (entry, 5/21-session return, Nifty excess, target/stop result; also included for any group with <=60 signals). Optional index, sector, min/max market cap, side, liquid. REFUSES below 30 signals for aggregate rates. Survivorship is handled (delisted names included); costs, slippage and taxes are NOT modelled; adjacent-day signals overlap.
 
 - **Inputs**: `signal`: string (up to 80 chars); `symbol` (optional): string (up to 20 chars); `side` (optional): bull | bear | neutral; `horizon` (optional): 1 | 5 | 10 | 21, default 5; `from` (optional): string; `to` (optional): string; `index` (optional): string; `sector` (optional): string; `min_market_cap_cr` (optional): number (0..10000000); `max_market_cap_cr` (optional): number (0..10000000); `liquid` (optional): liquid | all
-- **Limits**: costs 5 credits of your monthly credits; also counts against 50 screens a day
+- **Limits**: costs 5 credits of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 50 screens a day
 
 Example call:
 
@@ -786,7 +786,7 @@ Example output (trimmed):
 A ranked screen of every listed company's prices on the latest settled session: who closed at a new 52-week high or low, or the biggest gainers or losers over 1 day, 1 week, 1, 3 or 6 months, the year to date or 1 year, optionally within a market-cap band (large = the 100 largest, mid = 101st to 250th, small = the rest), within an index's members, or among futures-and-options shares only. Each row gives the close, the move and the dates it runs between, the market cap and band. Up to 50 companies. Top gainers and losers rank companies with a market cap of at least ₹500 crore by default (the same list as market_movers and the home page) and the result states that floor; min_market_cap_cr 0, or another floor, lists all companies, small caps or a lower floor. A one-day screen gives sessions_between and a session_note when a weekday between the two dates was a market holiday. It is a record of past moves, not a pick; one company's own prices are in price_change and technicals.
 
 - **Inputs**: `screen`: 52w_high | 52w_low | gainers | losers; `period` (optional): 1d | 1w | 1m | 3m | 6m | 1y | ytd; `band` (optional): large | mid | small | all, default "all"; `index` (optional): string; `min_market_cap_cr` (optional): number (0..10000000); `within_pct` (optional): number (0..100); `segment` (optional): fno; `limit` (optional): integer (1..50), default 10
-- **Limits**: costs 1 credit of your monthly credits; also counts against 50 screens a day; 50 companies a call
+- **Limits**: costs 1 credit of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 50 screens a day; 50 companies a call
 
 Example call:
 
@@ -1033,7 +1033,7 @@ Example output (trimmed):
 Ranks the members of ONE group (an index such as 'Nifty 50' or 'Nifty Bank', a sector or industry such as IT, FMCG or pharma, or a bank group) on five stated measures, worked out in code: 3-year profit CAGR, latest ROE, debt to equity (a bank: gross NPA), P/E now against its own 5-year median (a lender: P/B) and 1-year price return. Each measure is a percentile within the group and the score is their equal-weight average. Returns the group, how many were ranked and excluded, each company's rank, score and the figure behind every measure, and notes. A ranking of filed and end-of-day figures on stated measures, to compare companies; it is not a recommendation, a target or a prediction. It fits 'which company of a group ranks best on these criteria', and the result carries the criteria, the method and the figures. A ranking on one figure is analyze.
 
 - **Inputs**: `group`: string (up to 60 chars); `largest` (optional): integer (3..50); `include_small` (optional): boolean
-- **Limits**: costs 3 credits of your monthly credits
+- **Limits**: costs 3 credits of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows)
 
 Example call:
 
@@ -1374,7 +1374,7 @@ Example output (trimmed):
 
 Which companies filed their quarterly results in a window and how the quarter went: every company that filed, ranked by net profit growth against the same quarter a year earlier (revenue growth beside it; a bank's is net interest income), best or worst first. A year-ago profit under ₹10 crore or a swing between loss and profit is counted and named, never ranked. Optionally one sector, industry, bank group or index. Filed results only: eqdoc holds no estimates. results_calendar has dates still to come. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
-- **Inputs**: `window` (optional): today | yesterday | this_week | last_week | past_week | this_month | last_month | season | days | between, default "season"; `days` (optional): integer (1..120); `from` (optional): string; `to` (optional): string; `quarter` (optional): string; `group` (optional): string (up to 60 chars); `order` (optional): best | worst, default "best"; `measure` (optional): profit | revenue, default "profit"; `limit` (optional): integer (1..50), default 10
+- **Inputs**: `window` (optional): today | yesterday | this_week | last_week | past_week | this_month | last_month | season | days | between, default "season"; `days` (optional): integer (1..120); `from` (optional): string; `to` (optional): string; `quarter` (optional): string; `group` (optional): string (up to 60 chars); `order` (optional): best | worst, default "best"; `measure` (optional): profit | revenue, default "profit"; `limit` (optional): integer (1..50), default 10; `price_reaction` (optional): boolean; `min_market_cap_cr` (optional): number (0..10000000)
 - **Limits**: costs 1 credit of your monthly credits
 
 Example call:
