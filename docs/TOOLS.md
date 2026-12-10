@@ -935,15 +935,15 @@ Example output (trimmed):
 
 ### `sector_scores`
 
-The EqScore members of one scoring sector, best first: symbol, score out of 100, rank in the sector, the drivers and the date the scores were computed. For 'which company scores highest in banks'. With no sector it lists the scoring sectors, each with its average and median EqScore, and ranks the sectors by average score (for 'which sector has the highest average EqScore'). EqScore sectors are scoring groups (banks, nbfc, pharmaceutical ...), not the site's sector names. A score ranks a company against its own sector's checks; it is not a recommendation.
+The EqScore members of one scoring sector, in the order asked (required with a sector): symbol, score out of 100, rank in the sector, the drivers and the date the scores were computed. For 'which company scores highest in banks'. With no sector it lists the scoring sectors, each with its average and median EqScore, and ranks the sectors by average score (for 'which sector has the highest average EqScore'). EqScore sectors are scoring groups (banks, nbfc, pharmaceutical ...), not the site's sector names. A score ranks a company against its own sector's checks; it is not a recommendation.
 
-- **Inputs**: `sector` (optional): string (up to 80 chars); `limit` (optional): integer (1..100), default 25
+- **Inputs**: `sector` (optional): string (up to 80 chars); `order` (optional): asc | desc; `limit` (optional): integer (1..100), default 25
 - **Limits**: costs 1 credit of your monthly credits
 
 Example call:
 
 ```json
-{"name":"sector_scores","arguments":{"sector":"banks","limit":3}}
+{"name":"sector_scores","arguments":{"sector":"banks","order":"desc","limit":3}}
 ```
 
 Example output (trimmed):
@@ -956,7 +956,7 @@ Example output (trimmed):
 
 EqScores ranked across every sector, optionally within one market-cap band (large = the 100 largest, mid = 101st to 250th, small = the rest): 'the top 10 EqScores in the market', 'the lowest-scoring large cap'. Each row gives the score, its sector, its rank within that sector, market cap and the run date. Every score is against its own sector, so the ranking compares positions within sectors. A score is not a recommendation.
 
-- **Inputs**: `band` (optional): large | mid | small | all, default "all"; `order` (optional): asc | desc, default "desc"; `limit` (optional): integer (1..100), default 25
+- **Inputs**: `band` (optional): large | mid | small | all, default "all"; `order`: asc | desc; `limit` (optional): integer (1..100), default 25
 - **Limits**: costs 1 credit of your monthly credits
 
 Example call:
@@ -1030,21 +1030,21 @@ Example output (trimmed):
 
 ### `rank_on_criteria`
 
-Ranks the members of ONE group (an index such as 'Nifty 50' or 'Nifty Bank', a sector or industry such as IT, FMCG or pharma, or a bank group) on five stated measures, worked out in code: 3-year profit CAGR, latest ROE, debt to equity (a bank: gross NPA), P/E now against its own 5-year median (a lender: P/B) and 1-year price return. Each measure is a percentile within the group and the score is their equal-weight average. Returns the group, how many were ranked and excluded, each company's rank, score and the figure behind every measure, and notes. A ranking of filed and end-of-day figures on stated measures, to compare companies; it is not a recommendation, a target or a prediction. It fits 'which company of a group ranks best on these criteria', and the result carries the criteria, the method and the figures. A ranking on one figure is analyze.
+Ranks ONE group (an index, a sector or industry, or a bank group) on the measures the reader names, in their order (required, no default): profit_cagr_3y (3-year profit CAGR), roe, debt (debt to equity; bank: gross NPA), valuation (P/E vs its 5-year median; lender: P/B), ret_1y (1-year return). Each a percentile in the group; the score their average, ties broken in the order named. A ranking for comparison, not a recommendation.
 
-- **Inputs**: `group`: string (up to 60 chars); `largest` (optional): integer (3..50); `include_small` (optional): boolean
+- **Inputs**: `group`: string (up to 60 chars); `measures`: array of string, 1-5; `largest` (optional): integer (3..50); `include_small` (optional): boolean
 - **Limits**: costs 3 credits of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows)
 
 Example call:
 
 ```json
-{"name":"rank_on_criteria","arguments":{"group":"Nifty 50"}}
+{"name":"rank_on_criteria","arguments":{"group":"Nifty 50","measures":["roe","debt"]}}
 ```
 
 Example output (trimmed):
 
 ```json
-{ "group": "Nifty 50", "ranked": 48, "excluded": [ { "symbol": "EXAMPLE", "why": "no 5-year P/E history" } ], "rows": [ { "rank": 1, "symbol": "EXAMPLE", "score": 82.4, "profit_cagr_3y_pct": 18.2, "roe_pct": 24.1, "debt_to_equity": 0.1, "pe_vs_5y_median": 0.9, "return_1y_pct": 14.3 } ], "notes": [ "Equal-weight average of five percentiles within the group; not a recommendation." ] }
+{ "group": "Nifty 50", "measure_order": [ "roe", "debt" ], "ranked": 48, "excluded": [ { "symbol": "EXAMPLE", "why": "no 5-year P/E history" } ], "rows": [ { "rank": 1, "symbol": "EXAMPLE", "score": 82.4, "roe_pct": 24.1, "debt_to_equity": 0.1 } ], "notes": [ "Equal-weight average of the named measures' percentiles within the group; not a recommendation." ] }
 ```
 
 ### `cost_exposure`
@@ -1355,7 +1355,7 @@ Example output (trimmed):
 
 Which companies' EqScore moved most between two runs: score then, score now, the change and the rank change, with both run dates; optionally one EqScore sector (a slug such as banks) and a direction. Companies under ₹500 crore market cap are left out unless min_market_cap_cr says otherwise (0 for all). A score is not a recommendation.
 
-- **Inputs**: `days_back` (optional): integer (2..400), default 30; `sector` (optional): string (up to 40 chars); `direction` (optional): up | down | both, default "up"; `limit` (optional): integer (1..50), default 15; `min_market_cap_cr` (optional): number (0..10000000)
+- **Inputs**: `days_back` (optional): integer (2..400), default 30; `sector` (optional): string (up to 40 chars); `direction`: up | down | both; `limit` (optional): integer (1..50), default 15; `min_market_cap_cr` (optional): number (0..10000000)
 - **Limits**: costs 1 credit of your monthly credits
 
 Example call:

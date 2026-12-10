@@ -219,7 +219,7 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 
 ### Screening
 
-Every screen runs on conditions you state; eqdoc runs no ready-made or named screens.
+Every screen and ranking runs on the conditions and measures you state; eqdoc runs no ready-made or named screens.
 
 | Tool | What it does | Example question |
 |---|---|---|
@@ -233,7 +233,7 @@ Every screen runs on conditions you state; eqdoc runs no ready-made or named scr
 | `indicator_screen` | Which companies meet one or more technical conditions across the market: RSI, ADX, MACD, averages, Supertrend, crosses in N sessions, and / or. | Which stocks have RSI below 30 and are still above their 200-day average? |
 | `signal_backtest` | How a chart signal or pattern fared in the past, market-wide or for one company with each dated signal: win rate, returns, excess over the Nifty. | Backtest a Supertrend flip up over the last 5 years at a 10-session horizon. |
 | `price_screen` | Ranked lists across the market: new 52-week highs and lows, top gainers and losers over a chosen period. | Which large-cap stocks gained the most this year? |
-| `rank_on_criteria` | Ranks a group on five stated measures: profit growth, ROE, debt, valuation against its own history, one-year return. A ranking, not a recommendation. | Rank the Nifty Bank members on growth, ROE, asset quality, valuation and return. |
+| `rank_on_criteria` | Ranks a group on the measures you name, in your order (profit growth, ROE, debt, valuation, one-year return). Not a recommendation. | Rank the Nifty Bank members on growth, ROE, asset quality, valuation and return. |
 | `find_companies_by_product` | Which listed companies make or sell a product, found in their own business descriptions and filings, most central first. | Which listed companies make lithium-ion cells? |
 | `find_alternatives` | Alternatives to a company: listed companies whose own business description reads most like its, with the products they share. | What are the alternatives to CP Plus? |
 
@@ -242,7 +242,7 @@ Every screen runs on conditions you state; eqdoc runs no ready-made or named scr
 | Tool | What it does | Example question |
 |---|---|---|
 | `eqscore_breakdown` | A company's EqScore (0 to 100, against its own sector) with every check behind it. | Why does HDFC Bank have the EqScore it has? |
-| `sector_scores` | The EqScore ranking inside one scoring sector, best first. | Which banks have the highest EqScore? |
+| `sector_scores` | The EqScores inside one scoring sector, highest or lowest first as asked. | Which banks have the highest EqScore? |
 | `market_scores` | EqScores ranked across all sectors, optionally within large, mid or small caps. | Which large caps have the lowest EqScore? |
 | `score_movers` | Companies whose EqScore moved most between two runs. | Which banks' EqScore rose most in the last month? |
 
@@ -290,7 +290,7 @@ The server also ships prompts (MCP prompts) that walk your assistant through a c
 - Figures are as filed, or computed by eqdoc. Say the date with any figure you quote.
 - Last traded prices are delayed snapshots refreshed about every five minutes in market hours, each with its IST time; there is no tick stream and no intraday bars.
 - Not investment advice. Rankings and scores describe data; they are not a recommendation to buy or sell.
-- Screens run on the conditions you state. eqdoc runs no ready-made or named screens: a call that names one is answered with a request for your own criteria.
+- Screens and rankings run on the conditions and measures you state. eqdoc runs no ready-made or named screens and has no default ranking: a call that names a preset, or ranks without measures or an order, is answered with a request for yours, at no cost.
 - EqScore is a number from 0 to 100 and nothing else: no Excellent, Strong, Average or Weak label (band fields are null). It measures financial health from the company's filed numbers; it is not a buy/sell recommendation, and every answer that carries one says so.
 
 ## Identifying companies
