@@ -426,6 +426,8 @@ Answer shape: The filed cause with date and link, the change in points, any seco
 
 ### Screening
 
+Every screen runs on conditions you state; eqdoc runs no ready-made or named screens.
+
 | Tool | What it does | Example question |
 |---|---|---|
 | `screen` | Filter every listed company with simple conditions, like a stock screener. | Which companies have ROE above 20%, debt to equity below 0.5 and EqScore above 70? |

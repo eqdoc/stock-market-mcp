@@ -18,7 +18,7 @@ Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to
 | | Claude or ChatGPT alone | With eqdoc |
 |---|---|---|
 | Results and shareholding | Answers from memory. | The figures as filed, each dated. |
-| Indicators (RSI, MACD, Supertrend, moving averages) | Cannot calculate them. | Any stock, daily or weekly. |
+| Indicators (RSI, MACD, Supertrend, moving averages) | Cannot calculate them. | Any stock, daily, weekly or monthly. |
 | Market screens (for example RSI below 30 and above the 200-day average) | Cannot scan the market. | The full list. |
 | Signal history | Cannot test it. | What happened after each past signal over 5 years. |
 
@@ -219,6 +219,8 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 
 ### Screening
 
+Every screen runs on conditions you state; eqdoc runs no ready-made or named screens.
+
 | Tool | What it does | Example question |
 |---|---|---|
 | `screen` | Filter every listed company with simple conditions, like a stock screener. | Which companies have ROE above 20%, debt to equity below 0.5 and EqScore above 70? |
@@ -288,6 +290,8 @@ The server also ships prompts (MCP prompts) that walk your assistant through a c
 - Figures are as filed, or computed by eqdoc. Say the date with any figure you quote.
 - Last traded prices are delayed snapshots refreshed about every five minutes in market hours, each with its IST time; there is no tick stream and no intraday bars.
 - Not investment advice. Rankings and scores describe data; they are not a recommendation to buy or sell.
+- Screens run on the conditions you state. eqdoc runs no ready-made or named screens: a call that names one is answered with a request for your own criteria.
+- EqScore is a number from 0 to 100 and nothing else: no Excellent, Strong, Average or Weak label (band fields are null). It measures financial health from the company's filed numbers; it is not a buy/sell recommendation, and every answer that carries one says so.
 
 ## Identifying companies
 
