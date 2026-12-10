@@ -149,9 +149,11 @@ A client that only speaks stdio: `npx mcp-remote https://mcp.eqdoc.com/mcp`. It 
 
 ## Limits
 
-Monthly credits: usage is held to credits, not to a daily count of calls. An account has 15,000 credits a month, shared with its Desk questions, and they reset on the 1st of each month. A plain lookup costs 1 credit, a screen, a comparison or an analysis 3, a search of the filings, a backtest or a file 5. When they are used up, a call is refused with: "You've used this month's N credits. They reset on <date>. Ask us for a top-up at support@eqdoc.com." There is no daily limit on ordinary calls.
+Daily limits: Each MCP call uses credits: 0–10 by tool, plus 1 credit per 100 records beyond the first 2,000 records a day (a record is one line of data, such as a day's price, a quarter's result or a filing). Pro: 15,000 credits a month, MCP (and API) up to 1,000 credits a day. Free: 1,000 a month, MCP up to 100 a day. The month is shared across eqdoc Desk and MCP; eqdoc Desk has no daily credit limit, only the monthly one. Daily credits reset at midnight IST. At the day's limit, a call is refused with "eqdoc · Daily credit limit reached: all N credits used today. Resets at midnight IST (in <time>). This month: N of N credits left. Details: eqdoc.com/profile. For a higher limit, write to harsh@eqdoc.com."; free calls still answer.
 
-Every answer that costs credits ends with a line such as "eqdoc credits: 1 used · 14,999 left this month", and its `_meta` carries credits_charged, credits_refunded, credits_used, credits_left and credits_limit. A call that reads a whole index, a sector or the market can cost more than one that reads one company. A call that fails on eqdoc's side is refunded, and the line says so. `account_credits` gives the month's balance at no cost.
+Monthly credits: an account has 15,000 credits a month, shared with its Desk questions, and they reset on the 1st of each month. A plain lookup costs 1 credit, a screen, a comparison or an analysis 3, a search of the filings, a backtest or a file 5. When they are used up, a call is refused with: "eqdoc · Monthly credit limit reached: all N credits used this month. Resets on <date>. Details: eqdoc.com/profile. For more credits, write to harsh@eqdoc.com."
+
+Every answer ends with a block such as "eqdoc · This call: 1,200 records fetched · 1 credit used Credits left: 688 of 1,000 today · 10,212 of 15,000 this month" (a free call says "free (0 credits)"; from 80% of the day's credits it says "running low"), and its `_meta` carries records_fetched, credits_used, credits_left_today, credits_limit_today, credits_left_month, credits_limit_month, resets_at (the next midnight IST) and help (`eqdoc://docs/credits`). A call that fails on eqdoc's side is refunded, and the block says so. `account_credits` gives the day's and month's credits and the last calls at no cost.
 
 Daily guards that remain (per reader, resets at midnight IST): 50 screens, 100 analyses, 20 rule backtests, 10 feedback messages.
 
@@ -182,9 +184,13 @@ An answer is often built from several reads. When one of them fails, the tool sa
 
 Besides the monthly credits, each reader has a budget of 120 units a minute. A plain lookup costs 1, a screen, a comparison or a valuation history costs 3, and an analysis or a file costs 5. No more than 12 calls run at once. A call over the limit is refused with "Too many calls this minute. Retry in N seconds." so your assistant knows how long to wait before it tries again, and a refused call does not use up any credits or daily guards.
 
-### Usage is held to monthly credits, not a daily count (2026-12-04)
+### Usage is held to monthly credits (2026-12-04)
 
-There is no daily limit on ordinary calls. Each call costs credits (a plain lookup 1, a screen, a comparison or an analysis 3, a search of the filings, a backtest or a file 5) and an account has 15,000 credits a month, counted with its Desk questions. When they are used the call is refused until the month turns, and a top-up can be asked for at support@eqdoc.com. Screens, analyses, rule backtests and feedback messages keep a daily guard beside the credits.
+Each call costs credits (a plain lookup 1, a screen, a comparison or an analysis 3, a search of the filings, a backtest or a file 5) and an account has 15,000 credits a month, counted with its Desk questions. When they are used the call is refused until the month turns, and a top-up can be asked for at support@eqdoc.com. Screens, analyses, rule backtests and feedback messages keep a daily guard beside the credits.
+
+### Daily limits and record-based credits (2026-12-10)
+
+Each MCP call uses credits: 0–10 by tool, plus 1 credit per 100 records beyond the first 2,000 records a day (a record is one line of data, such as a day's price, a quarter's result or a filing). Pro: 15,000 credits a month, MCP (and API) up to 1,000 credits a day. Free: 1,000 a month, MCP up to 100 a day. The month is shared across eqdoc Desk and MCP; eqdoc Desk has no daily credit limit, only the monthly one. Daily credits reset at midnight IST.
 
 ## Playbooks
 
@@ -861,8 +867,12 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `days` | no | integer | 1..60; default 20 |
+| `days` | no | integer | 1..66; default 20 |
 | `detail` | no | boolean | default false |
+| `month` | no | string | - |
+| `months` | no | integer | 1..24 |
+| `from` | no | string | - |
+| `to` | no | string | - |
 
 ### `insider_trades`
 
@@ -892,8 +902,9 @@ No inputs.
 | `symbol` | yes | string | NSE/BSE code (TCS, 500325), ISIN, or an index code or name (NIF50, "NIFTY 50", Sensex); up to 20 chars |
 | `from` | no | string | YYYY-MM-DD |
 | `to` | no | string | YYYY-MM-DD |
-| `days` | no | integer | the last N calendar days up to `to` (default 90); ignored when from is given; 1..1830 |
+| `days` | no | integer | last N calendar days up to `to` (default 90); ignored with from; 1..1830 |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
+| `interval` | no | day / week / month | week (≤15y; default 1y) or month (all years; default 5y): each period's last close, dated, volume summed |
 
 ### `rates_macro`
 
@@ -926,10 +937,11 @@ No inputs.
 |---|---|---|---|
 | `pattern` | no | string | the pattern's name in words, e.g. 'bullish engulfing'; omit it, with a symbol, to rank that company's patterns; up to 60 chars |
 | `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
-| `index` | no | string | with a pattern and no symbol: rank this index's members on their own record of the pattern ('NIFTY 50', 'Bank Nifty') |
+| `index` | no | string | with a pattern, no symbol: rank this index's members on their own record ('NIFTY 50') |
 | `sector` | no | string | with a pattern and no symbol: rank this sector's or industry's members ('banks', 'pharma') |
 | `family` | no | candlestick / chartpattern / indicator | with a symbol and no pattern: rank only that family of the company's patterns, all of them (candlestick shapes, chart patterns such as triangles and head and shoulders, or indicator signals) |
 | `horizon` | no | 1 / 5 / 10 / 21 | for a ranking (one company's patterns, or a group's members): sessions after the signal at which it is judged (default 21 for a company's patterns, 5 for a group's members) |
+| `timeframe` | no | daily / weekly / monthly | bar size (default daily) |
 
 ### `technicals`
 
@@ -1109,8 +1121,8 @@ Send the spec's keys as the arguments themselves (`universe`, `columns`, `filter
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `signal` | no | string | the scanned signal's name in words or alias, e.g. 'Supertrend flip up', 'MACD bullish cross', '52-week high breakout', 'bullish engulfing'; omit when family is given; up to 80 chars |
-| `family` | no | chartpattern | 'chartpattern': every chart pattern, daily and weekly, in ONE call (instead of signal); each row names its pattern. With state: 'which chart patterns failed this week'; with side and index: 'a confirmed bullish chart pattern in the Nifty 50' |
-| `date` | no | string | one session, YYYY-MM-DD: the signals formed on that date (omit for the latest session or the last N sessions) |
+| `family` | no | chartpattern | 'chartpattern': every chart pattern in ONE call (instead of signal), each row named; combine with state, side, index |
+| `date` | no | string | YYYY-MM-DD: signals formed that day (omit for the latest or last N sessions) |
 | `sessions` | no | integer | the last N scanned sessions (default 1, the latest; at most 20); not with date; 1..20 |
 | `side` | no | bull / bear / neutral | only the bullish, bearish or neutral side of the signal asked |
 | `state` | no | forming / confirmed / failed | chart patterns only: still forming, confirmed (broke out) or failed |
@@ -1120,6 +1132,7 @@ Send the spec's keys as the arguments themselves (`universe`, `columns`, `filter
 | `sector` | no | string | a sector or industry by name ('pharma', 'banks', 'cement') |
 | `min_market_cap_cr` | no | number | only companies with at least this market cap, ₹ crore; 0..10000000 |
 | `limit` | no | integer | rows to list; 1..50; default 50 |
+| `timeframe` | no | daily / weekly / monthly | bar size (default daily); sessions then counts bars, max 5 |
 
 ### `indicator_screen`
 
@@ -1135,6 +1148,7 @@ Send the spec's keys as the arguments themselves (`universe`, `columns`, `filter
 | `liquid` | no | liquid / all | 'liquid' (default) or 'all' (default with symbols) |
 | `compact` | no | boolean | concise rows without verbose notes |
 | `limit` | no | integer | max rows (default 50); 1..100 |
+| `timeframe` | no | daily / weekly / monthly | bar size (default daily); sma50 weekly = 50-week |
 
 ### `signal_backtest`
 

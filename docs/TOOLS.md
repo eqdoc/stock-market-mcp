@@ -118,9 +118,9 @@ Example output (trimmed):
 
 ### `price_history`
 
-End-of-day closing prices (with the day's traded volume for a company, where on record, and a special_session label on a Muhurat or Budget session) for one company OR one stock index (NIF50 / "NIFTY 50", Bank Nifty, Sensex, a sector index: a code or a name) between two dates (YYYY-MM-DD), or for the last `days` (default 90) up to `to` (default the latest session); at most five years per call and within the last five years. End-of-day only, never intraday. format csv returns a private download link to the closes as a CSV file.
+End-of-day closes (with a company's volume where on record; special_session marks a Muhurat or Budget session) for one company OR one index (NIF50 / "NIFTY 50", Bank Nifty, Sensex, sector indices; code or name) between two dates (YYYY-MM-DD), or for the last `days` (default 90) up to `to` (default today); daily: at most 5 years a call, in the last 5. Never intraday. format csv: a private CSV download link.
 
-- **Inputs**: `symbol`: string (up to 20 chars); `from` (optional): string; `to` (optional): string; `days` (optional): integer (1..1830); `format` (optional): json | csv, default "json"
+- **Inputs**: `symbol`: string (up to 20 chars); `from` (optional): string; `to` (optional): string; `days` (optional): integer (1..1830); `format` (optional): json | csv, default "json"; `interval` (optional): day | week | month
 - **Limits**: costs 1 credit of your monthly credits; 5 years a call
 
 Example call:
@@ -479,9 +479,9 @@ Example output (trimmed):
 
 ### `institutional_flows`
 
-Foreign (FII/FPI) and domestic institutional (DII) net buying and selling in the cash market, the latest N sessions newest first (default 20, up to 60), as published, with the month to date and the current streak. With detail true, the fuller flows read: the week's cash and derivatives sums, FII index and stock futures and options by session, the FII open index-futures position and open interest by index, NSDL's confirmed FPI figure, which sectors foreign money moved into, and plain-language readings of these numbers.
+FII/FPI and DII net cash-market buying/selling: the latest N sessions (default 20, to 66), month to date, streak. month (YYYY-MM), months N or from/to give any past month's or range's totals: FII and DII cash nets with session counts, FII F&O nets, NSDL FPI equity (exchange, primary, total, USD); cash held from Sep 2026, NSDL Aug 2026, F&O Sep 2024. detail true: week sums, F&O by session, positions, OI, sectors, readings.
 
-- **Inputs**: `days` (optional): integer (1..60), default 20; `detail` (optional): boolean, default false
+- **Inputs**: `days` (optional): integer (1..66), default 20; `detail` (optional): boolean, default false; `month` (optional): string; `months` (optional): integer (1..24); `from` (optional): string; `to` (optional): string
 - **Limits**: costs 1 credit of your monthly credits
 
 Example call:
@@ -650,9 +650,9 @@ Example output (trimmed):
 
 ### `pattern_record`
 
-Historical track record of chart patterns and indicator signals (entered at the next session's open), with 4 modes: (1) which stock in a group has the best record for a pattern: pattern + index or sector (no symbol) ranks every member on its own record (hit rate at horizon, default 5 sessions, and 1/5/10/21-session median moves; members with <10 outcomes listed separately); (2) symbol + family ('candlestick'|'chartpattern'|'indicator', no pattern): ranks all patterns of that family for the company; (3) pattern + symbol: ~5-year company record with every dated formation and outcome; (4) symbol only: ranks that company's patterns (min 5 outcomes), or pattern only: market-wide hit rate and 1/5/10/21-session median moves (and vs Nifty 50). Pattern names are in words ('bullish engulfing', 'hammer', 'MACD bullish cross', 'supertrend buy'). For date-range backtests with Nifty excess and yearly breakdown, see signal_backtest.
+Historical track record of chart patterns and indicator signals (entered at the next session's open), with 4 modes: (1) which stock in a group has the best record for a pattern: pattern + index or sector (no symbol) ranks every member on its own record (hit rate at horizon, default 5 sessions, and 1/5/10/21-session median moves; members with <10 outcomes listed separately); (2) symbol + family ('candlestick'|'chartpattern'|'indicator', no pattern): ranks all patterns of that family for the company; (3) pattern + symbol: ~5-year company record with every dated formation and outcome; (4) symbol only: ranks that company's patterns (min 5 outcomes), or pattern only: market-wide hit rate and 1/5/10/21-session median moves (and vs Nifty 50). Pattern names in words ('bullish engulfing', 'supertrend buy'). Date-range backtests: signal_backtest.
 
-- **Inputs**: `pattern` (optional): string (up to 60 chars); `symbol` (optional): string (up to 20 chars); `index` (optional): string; `sector` (optional): string; `family` (optional): candlestick | chartpattern | indicator; `horizon` (optional): 1 | 5 | 10 | 21
+- **Inputs**: `pattern` (optional): string (up to 60 chars); `symbol` (optional): string (up to 20 chars); `index` (optional): string; `sector` (optional): string; `family` (optional): candlestick | chartpattern | indicator; `horizon` (optional): 1 | 5 | 10 | 21; `timeframe` (optional): daily | weekly | monthly
 - **Limits**: costs 3 credits of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows)
 
 Example call:
@@ -707,9 +707,9 @@ Example output (trimmed):
 
 ### `signal_screen`
 
-Companies where eqdoc's nightly chart-signal scan found a named signal on a date or within the last N sessions (default: latest). Returns match count, scan as-of session, scan coverage (liquid or all scanned names; NOT every listed company), and up to 50 rows by market cap (symbol, name, formed date, close, side, confidence 0-3). Covers 103 signals/patterns (candlesticks, indicator crosses, Supertrend/MACD/Ichimoku/OBV/PSAR, head & shoulders, double top/bottom, triangles, wedges, flags, cup & handle with forming/confirmed/failed state). Pass signal in words/alias (e.g. 'Supertrend flip up', 'MACD bullish cross', 'bullish engulfing'), or family 'chartpattern' for all daily/weekly chart patterns in one call. Optional index, sector, side, state, min_market_cap_cr. Full signal list: describe_data(topic: 'signals').
+Companies where eqdoc's nightly chart-signal scan found a named signal on a date or within the last N sessions (default: latest). Returns match count, as-of session, scan coverage (scanned names, NOT every listed company) and up to 50 rows by market cap (formed date, close, side, confidence 0-3). Covers 103 signals/patterns (candlesticks, indicator crosses incl. Supertrend/MACD/Ichimoku, chart patterns such as head & shoulders, triangles, flags, cup & handle with forming/confirmed/failed state). Pass signal in words/alias, or family 'chartpattern' for every chart pattern in one call. Optional index, sector, side, state, min_market_cap_cr. Full signal list: describe_data(topic: 'signals').
 
-- **Inputs**: `signal` (optional): string (up to 80 chars); `family` (optional): chartpattern; `date` (optional): string; `sessions` (optional): integer (1..20); `side` (optional): bull | bear | neutral; `state` (optional): forming | confirmed | failed; `liquid` (optional): liquid | all; `candles` (optional): curated | all; `index` (optional): string; `sector` (optional): string; `min_market_cap_cr` (optional): number (0..10000000); `limit` (optional): integer (1..50), default 50
+- **Inputs**: `signal` (optional): string (up to 80 chars); `family` (optional): chartpattern; `date` (optional): string; `sessions` (optional): integer (1..20); `side` (optional): bull | bear | neutral; `state` (optional): forming | confirmed | failed; `liquid` (optional): liquid | all; `candles` (optional): curated | all; `index` (optional): string; `sector` (optional): string; `min_market_cap_cr` (optional): number (0..10000000); `limit` (optional): integer (1..50), default 50; `timeframe` (optional): daily | weekly | monthly
 - **Limits**: costs 3 credits of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 50 screens a day; 50 companies a call
 
 Example call:
@@ -726,9 +726,9 @@ Example output (trimmed):
 
 ### `indicator_screen`
 
-Screen the market or up to 100 symbols on 1-5 daily indicator conditions joined by and/or (e.g. RSI < 30, ADX > 25 AND close > sma200, MACD crossing macd_signal within 3 sessions). Condition: { left, op (<, <=, >, >=, between, crosses_above, crosses_below), right, right_high?, within_sessions? (1-20) } with indicator names ('close', 'rsi', 'adx', 'macd', 'sma200', 'supertrend', 'bollinger_upper', 'atr', ...) or { indicator, params, output }. Optional symbols, index, sector, min_market_cap_cr, liquid, compact. Full list: describe_data('signals').
+Screen the market or up to 100 symbols on 1-5 indicator conditions joined by and/or (e.g. RSI < 30, ADX > 25 AND close > sma200, MACD crossing macd_signal within 3 sessions). Condition: { left, op (<, <=, >, >=, between, crosses_above, crosses_below), right, right_high?, within_sessions? (1-20) } with indicator names ('close', 'rsi', 'adx', 'macd', 'sma200', 'supertrend', 'bollinger_upper', 'atr', ...) or { indicator, params, output }. Optional symbols, index, sector, min_market_cap_cr, liquid, compact. Full list: describe_data('signals').
 
-- **Inputs**: `conditions`: array of object, 1-5; `combine` (optional): and | or; `date` (optional): string; `symbols` (optional): array of string, 1-100; `index` (optional): string; `sector` (optional): string; `min_market_cap_cr` (optional): number (0..10000000); `liquid` (optional): liquid | all; `compact` (optional): boolean; `limit` (optional): integer (1..100)
+- **Inputs**: `conditions`: array of object, 1-5; `combine` (optional): and | or; `date` (optional): string; `symbols` (optional): array of string, 1-100; `index` (optional): string; `sector` (optional): string; `min_market_cap_cr` (optional): number (0..10000000); `liquid` (optional): liquid | all; `compact` (optional): boolean; `limit` (optional): integer (1..100); `timeframe` (optional): daily | weekly | monthly
 - **Limits**: costs 3 credits of your monthly credits, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 50 screens a day; 50 companies a call
 
 Example call:
@@ -1657,7 +1657,7 @@ Example output (trimmed):
 
 ### `account_credits`
 
-The signed-in user's eqdoc credits this month: plan, used (Desk, MCP and API together), limit, credits left and the reset date. Answers how many eqdoc credits are left. Costs 0 credits.
+Your eqdoc credits: used and left today and this month, free records used today, the last 10 calls and how credits are calculated. Answers credits left and why a call cost what it did. Costs 0 credits.
 
 - **Inputs**: none
 - **Limits**: costs 0 credits of your monthly credits
