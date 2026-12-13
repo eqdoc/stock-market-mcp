@@ -5,6 +5,7 @@
 Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to data on about 5,700 companies listed on India's NSE and BSE: financial statements as filed, shareholding, exchange filings and earnings calls, technical indicators, market-wide screens and signal backtests. 91 tools, read-only, every figure dated.
 
 - **Server URL:** `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP, OAuth sign-in)
+- **In Claude's connector directory:** https://claude.ai/directory/connectors/eqdoc (in Claude, Settings, then Connectors, then Browse, and search for eqdoc)
 - **Setup page:** https://eqdoc.com/mcp
 - **Documentation:** https://eqdoc.com/mcp/docs (setup per app, concepts, limits, playbooks, FAQ)
 - **Tool reference, one page per tool:** https://eqdoc.com/mcp/tools
@@ -132,7 +133,7 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 | Tool | What it does | Example question |
 |---|---|---|
 | `search_company` | Find a listed company or a stock index by its name, ticker or code. | What is the ticker for Tata Consultancy Services? |
-| `company_snapshot` | One company at a glance: last close, market cap, P/E, P/B, key ratios, growth over 3, 5 and 10 years, cash flow and EqScore. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time. | Give me a quick snapshot of Mazagon Dock. |
+| `company_snapshot` | One company at a glance (or batch up to 15 via symbols): last close, market cap, P/E, P/B, key ratios, growth over 3, 5 and 10 years, cash flow and EqScore. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time. | Give me a quick snapshot of Mazagon Dock. |
 | `peers` | A company's listed peers in the same business, with their key figures. | Who are HDFC Asset Management's peers? |
 | `sector_overview` | All companies in a sector or industry with their key figures, largest first. | Show me the largest cement companies. |
 | `list_sectors` | The sectors eqdoc classifies companies into, with company counts. | Which sectors does eqdoc cover? |
@@ -142,7 +143,7 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 
 | Tool | What it does | Example question |
 |---|---|---|
-| `financials` | Profit and loss, balance sheet or cash flow, by year, quarter or half-year, as filed. | Show HDFC Bank's quarterly results for the last two years. |
+| `financials` | Profit and loss, balance sheet or cash flow, by year, quarter or half-year, as filed (one symbol or batch up to 15 via symbols). | Show HDFC Bank's quarterly results for the last two years. |
 | `dividends` | Every dividend with its date and amount, and the total for each financial year. | How much dividend has ITC paid in the last five years? |
 | `corporate_actions` | One company's dividends, splits, bonuses, buybacks, rights issues and mergers with their dates; or the ex-dates coming up across the market. | Which companies go ex-dividend in the next two weeks, and has Infosys had a buyback? |
 | `segments` | Revenue and profit of each business segment, by year. | How much of Reliance's profit comes from retail? |
@@ -233,7 +234,7 @@ Every screen and ranking runs on the conditions and measures you state; eqdoc ru
 | `indicator_screen` | Which companies meet one or more technical conditions across the market: RSI, ADX, MACD, averages, Supertrend, crosses in N sessions, and / or. | Which stocks have RSI below 30 and are still above their 200-day average? |
 | `signal_backtest` | How a chart signal or pattern fared in the past, market-wide or for one company with each dated signal: win rate, returns, excess over the Nifty. | Backtest a Supertrend flip up over the last 5 years at a 10-session horizon. |
 | `price_screen` | Ranked lists across the market: new 52-week highs and lows, top gainers and losers over a chosen period. | Which large-cap stocks gained the most this year? |
-| `rank_on_criteria` | Ranks a group on the measures you name, in your order (profit growth, ROE, debt, valuation, one-year return). Not a recommendation. | Rank the Nifty Bank members on growth, ROE, asset quality, valuation and return. |
+| `rank_on_criteria` | Ranks a group on the measures you name, in your order (profit growth, ROE, debt, valuation, one-year return). Not a recommendation. | Rank the Nifty Bank members on asset quality, then ROE. |
 | `find_companies_by_product` | Which listed companies make or sell a product, found in their own business descriptions and filings, most central first. | Which listed companies make lithium-ion cells? |
 | `find_alternatives` | Alternatives to a company: listed companies whose own business description reads most like its, with the products they share. | What are the alternatives to CP Plus? |
 
@@ -311,11 +312,11 @@ The server also ships prompts (MCP prompts) that walk your assistant through a c
 
 ## Limits
 
-Daily limits: Each MCP call uses credits: 0–10 by tool, plus 1 credit per 100 records beyond the first 2,000 records a day (a record is one line of data, such as a day's price, a quarter's result or a filing). Pro: 15,000 credits a month, MCP (and API) up to 1,000 credits a day. Free: 1,000 a month, MCP up to 100 a day. The month is shared across eqdoc Desk and MCP; eqdoc Desk has no daily credit limit, only the monthly one. Daily credits reset at midnight IST. At the day's limit, a call is refused with "eqdoc · Daily credit limit reached: all N credits used today. Resets at midnight IST (in <time>). This month: N of N credits left. Details: eqdoc.com/profile. For a higher limit, write to harsh@eqdoc.com."; free calls still answer.
+Daily limits: Each MCP call uses credits: 0–10 by tool, plus 1 credit per 100 records beyond the first 2,000 records a day (a record is one line of data, such as a day's price, a quarter's result or a filing). Pro: 15,000 credits a month, MCP (and API) up to 1,000 credits a day. Free: 1,000 a month, MCP up to 100 a day. The month is shared across eqdoc Desk and MCP; eqdoc Desk has no daily credit limit, only the monthly one. Daily credits reset at midnight IST. At the day's limit, a call is refused with "eqdoc · Daily credit limit reached: all N credits used today (0 left). Resets at midnight IST (in <time>). This month: N of N credits left. Details: eqdoc.com/profile. Upgrade for higher limits: https://eqdoc.com/pricing (or write to harsh@eqdoc.com)."; free calls still answer.
 
-Monthly credits: an account has 15,000 credits a month, shared with its Desk questions, and they reset on the 1st of each month. A plain lookup costs 1 credit, a screen, a comparison or an analysis 3, a search of the filings, a backtest or a file 5. When they are used up, a call is refused with: "eqdoc · Monthly credit limit reached: all N credits used this month. Resets on <date>. Details: eqdoc.com/profile. For more credits, write to harsh@eqdoc.com."
+Monthly credits: an account has 15,000 credits a month, shared with its Desk questions, and they reset on the 1st of each month. A plain lookup costs 1 credit, a search of the filings 5, a screen or an analysis 5, a backtest or a workbook 10, plus records beyond the day's free ones. When they are used up, a call is refused with: "eqdoc · Monthly credit limit reached: all N credits used this month (0 left). Resets on <date>. Details: eqdoc.com/profile. Upgrade for more credits: https://eqdoc.com/pricing (or write to harsh@eqdoc.com)."
 
-Every answer ends with a block such as "eqdoc · This call: 1,200 records fetched · 1 credit used Credits left: 688 of 1,000 today · 10,212 of 15,000 this month" (a free call says "free (0 credits)"; from 80% of the day's credits it says "running low"), and its `_meta` carries records_fetched, credits_used, credits_left_today, credits_limit_today, credits_left_month, credits_limit_month, resets_at (the next midnight IST) and help (`eqdoc://docs/credits`). A call that fails on eqdoc's side is refunded, and the block says so. `account_credits` gives the day's and month's credits and the last calls at no cost.
+Every answer ends with a block such as "eqdoc · This call: 1,200 records fetched · 1 credit used Credits left: 688 of 1,000 today · 10,212 of 15,000 this month" (a free call says "free (0 credits)"; from 80% of the day's or month's credits it adds a reset time in IST and an upgrade link to https://eqdoc.com/pricing), and its `_meta` carries records_fetched, credits_used, credits_left_today, credits_limit_today, credits_left_month, credits_limit_month, resets_at (the next midnight IST) and help (`eqdoc://docs/credits`). A call that fails on eqdoc's side is refunded, and the block says so. `account_credits` gives the day's and month's credits and the last calls at no cost.
 
 Daily guards that remain (per reader, resets at midnight IST): 50 screens, 100 analyses, 20 rule backtests, 10 feedback messages.
 

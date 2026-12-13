@@ -149,11 +149,11 @@ A client that only speaks stdio: `npx mcp-remote https://mcp.eqdoc.com/mcp`. It 
 
 ## Limits
 
-Daily limits: Each MCP call uses credits: 0–10 by tool, plus 1 credit per 100 records beyond the first 2,000 records a day (a record is one line of data, such as a day's price, a quarter's result or a filing). Pro: 15,000 credits a month, MCP (and API) up to 1,000 credits a day. Free: 1,000 a month, MCP up to 100 a day. The month is shared across eqdoc Desk and MCP; eqdoc Desk has no daily credit limit, only the monthly one. Daily credits reset at midnight IST. At the day's limit, a call is refused with "eqdoc · Daily credit limit reached: all N credits used today. Resets at midnight IST (in <time>). This month: N of N credits left. Details: eqdoc.com/profile. For a higher limit, write to harsh@eqdoc.com."; free calls still answer.
+Daily limits: Each MCP call uses credits: 0–10 by tool, plus 1 credit per 100 records beyond the first 2,000 records a day (a record is one line of data, such as a day's price, a quarter's result or a filing). Pro: 15,000 credits a month, MCP (and API) up to 1,000 credits a day. Free: 1,000 a month, MCP up to 100 a day. The month is shared across eqdoc Desk and MCP; eqdoc Desk has no daily credit limit, only the monthly one. Daily credits reset at midnight IST. At the day's limit, a call is refused with "eqdoc · Daily credit limit reached: all N credits used today (0 left). Resets at midnight IST (in <time>). This month: N of N credits left. Details: eqdoc.com/profile. Upgrade for higher limits: https://eqdoc.com/pricing (or write to harsh@eqdoc.com)."; free calls still answer.
 
-Monthly credits: an account has 15,000 credits a month, shared with its Desk questions, and they reset on the 1st of each month. A plain lookup costs 1 credit, a screen, a comparison or an analysis 3, a search of the filings, a backtest or a file 5. When they are used up, a call is refused with: "eqdoc · Monthly credit limit reached: all N credits used this month. Resets on <date>. Details: eqdoc.com/profile. For more credits, write to harsh@eqdoc.com."
+Monthly credits: an account has 15,000 credits a month, shared with its Desk questions, and they reset on the 1st of each month. A plain lookup costs 1 credit, a search of the filings 5, a screen or an analysis 5, a backtest or a workbook 10, plus records beyond the day's free ones. When they are used up, a call is refused with: "eqdoc · Monthly credit limit reached: all N credits used this month (0 left). Resets on <date>. Details: eqdoc.com/profile. Upgrade for more credits: https://eqdoc.com/pricing (or write to harsh@eqdoc.com)."
 
-Every answer ends with a block such as "eqdoc · This call: 1,200 records fetched · 1 credit used Credits left: 688 of 1,000 today · 10,212 of 15,000 this month" (a free call says "free (0 credits)"; from 80% of the day's credits it says "running low"), and its `_meta` carries records_fetched, credits_used, credits_left_today, credits_limit_today, credits_left_month, credits_limit_month, resets_at (the next midnight IST) and help (`eqdoc://docs/credits`). A call that fails on eqdoc's side is refunded, and the block says so. `account_credits` gives the day's and month's credits and the last calls at no cost.
+Every answer ends with a block such as "eqdoc · This call: 1,200 records fetched · 1 credit used Credits left: 688 of 1,000 today · 10,212 of 15,000 this month" (a free call says "free (0 credits)"; from 80% of the day's or month's credits it adds a reset time in IST and an upgrade link to https://eqdoc.com/pricing), and its `_meta` carries records_fetched, credits_used, credits_left_today, credits_limit_today, credits_left_month, credits_limit_month, resets_at (the next midnight IST) and help (`eqdoc://docs/credits`). A call that fails on eqdoc's side is refunded, and the block says so. `account_credits` gives the day's and month's credits and the last calls at no cost.
 
 Daily guards that remain (per reader, resets at midnight IST): 50 screens, 100 analyses, 20 rule backtests, 10 feedback messages.
 
@@ -186,7 +186,7 @@ Besides the monthly credits, each reader has a budget of 120 units a minute. A p
 
 ### Usage is held to monthly credits (2026-12-04)
 
-Each call costs credits (a plain lookup 1, a screen, a comparison or an analysis 3, a search of the filings, a backtest or a file 5) and an account has 15,000 credits a month, counted with its Desk questions. When they are used the call is refused until the month turns, and a top-up can be asked for at support@eqdoc.com. Screens, analyses, rule backtests and feedback messages keep a daily guard beside the credits.
+Each call costs credits (a plain lookup 1, a search of the filings 5, a screen or an analysis 5, a backtest or a workbook 10, plus records beyond the day's free ones) and an account has 15,000 credits a month, counted with its Desk questions. When they are used the call is refused until the month turns, and a top-up can be asked for at support@eqdoc.com. Screens, analyses, rule backtests and feedback messages keep a daily guard beside the credits.
 
 ### Daily limits and record-based credits (2026-12-10)
 
@@ -339,7 +339,7 @@ Answer shape: The filed cause with date and link, the change in points, any seco
 | Tool | What it does | Example question |
 |---|---|---|
 | `search_company` | Find a listed company or a stock index by its name, ticker or code. | What is the ticker for Tata Consultancy Services? |
-| `company_snapshot` | One company at a glance: last close, market cap, P/E, P/B, key ratios, growth over 3, 5 and 10 years, cash flow and EqScore. | Give me a quick snapshot of Mazagon Dock. |
+| `company_snapshot` | One company at a glance (or batch up to 15 via symbols): last close, market cap, P/E, P/B, key ratios, growth over 3, 5 and 10 years, cash flow and EqScore. | Give me a quick snapshot of Mazagon Dock. |
 | `peers` | A company's listed peers in the same business, with their key figures. | Who are HDFC Asset Management's peers? |
 | `sector_overview` | All companies in a sector or industry with their key figures, largest first. | Show me the largest cement companies. |
 | `list_sectors` | The sectors eqdoc classifies companies into, with company counts. | Which sectors does eqdoc cover? |
@@ -349,7 +349,7 @@ Answer shape: The filed cause with date and link, the change in points, any seco
 
 | Tool | What it does | Example question |
 |---|---|---|
-| `financials` | Profit and loss, balance sheet or cash flow, by year, quarter or half-year, as filed. | Show HDFC Bank's quarterly results for the last two years. |
+| `financials` | Profit and loss, balance sheet or cash flow, by year, quarter or half-year, as filed (one symbol or batch up to 15 via symbols). | Show HDFC Bank's quarterly results for the last two years. |
 | `dividends` | Every dividend with its date and amount, and the total for each financial year. | How much dividend has ITC paid in the last five years? |
 | `corporate_actions` | One company's dividends, splits, bonuses, buybacks, rights issues and mergers with their dates; or the ex-dates coming up across the market. | Which companies go ex-dividend in the next two weeks, and has Infosys had a buyback? |
 | `segments` | Revenue and profit of each business segment, by year. | How much of Reliance's profit comes from retail? |
@@ -426,8 +426,6 @@ Answer shape: The filed cause with date and link, the change in points, any seco
 
 ### Screening
 
-Every screen and ranking runs on the conditions and measures you state; eqdoc runs no ready-made or named screens.
-
 | Tool | What it does | Example question |
 |---|---|---|
 | `screen` | Filter every listed company with simple conditions, like a stock screener. | Which companies have ROE above 20%, debt to equity below 0.5 and EqScore above 70? |
@@ -488,7 +486,8 @@ Every screen and ranking runs on the conditions and measures you state; eqdoc ru
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
+| `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
+| `symbols` | no | array of string, 1-15 | batch up to 15 symbols (1 credit each) |
 
 ### `peers`
 
@@ -517,7 +516,8 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
+| `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
+| `symbols` | no | array of string, 1-15 | batch up to 15 symbols (json, 1 credit each) |
 | `statement` | yes | pnl / balance_sheet / cash_flow | - |
 | `period` | no | annual / quarterly / half_year | default "annual" |
 | `years` | no | integer | 1..12; default 5 |
@@ -682,11 +682,15 @@ No inputs.
 | Input | Required | Type | Note |
 |---|---|---|---|
 | `symbol` | yes | string | NSE/BSE code or ISIN; up to 20 chars |
-| `days` | no | integer | how far back; leave it out for 90 days, widened when they hold no results filing; 1..3650 |
-| `kind` | no | string | a category to keep, e.g. results, board meeting, credit rating, dividend; up to 40 chars |
+| `days` | no | integer | days back; default 90; 1..3650 |
+| `kind` | no | string | category filter, e.g. results, dividend; up to 40 chars |
 | `page` | no | integer | 1..200; default 1 |
-| `include_routine` | no | boolean | true keeps routine filings (trading-window closures, newspaper notices, compliance certificates); default false |
+| `include_routine` | no | boolean | include routine filings; default false |
 | `read` | no | string | read ONE listed filing's PDF: pass a link from this company's list when the filing is listed but not found by search_filings (filed minutes ago, a scan, an older document); up to 600 chars |
+| `from_page` | no | integer | read: start page; 1..2000 |
+| `to_page` | no | integer | read: end page; 1..2000 |
+| `query` | no | string | read: keyword filter; up to 120 chars |
+| `offset` | no | integer | read: char offset; 0..200000 |
 
 ### `search_filings`
 
@@ -694,6 +698,7 @@ No inputs.
 |---|---|---|---|
 | `query` | yes | string | up to 300 chars |
 | `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
+| `company` | no | string | up to 20 chars |
 | `limit` | no | integer | 1..8; default 5 |
 | `from_date` | no | string | only filings dated on or after this day, YYYY-MM-DD: for 'last N months' or 'latest quarter' questions |
 | `to_date` | no | string | only filings dated on or before this day, YYYY-MM-DD |
@@ -730,6 +735,10 @@ No inputs.
 | `kind` | no | annual_report / presentation / transcript / rating / all | default "all" |
 | `years` | no | integer | 1..15; default 5 |
 | `read` | no | string | read ONE listed filing's PDF: pass a link from this company's list when the filing is listed but not found by search_filings (filed minutes ago, a scan, an older document); up to 600 chars |
+| `from_page` | no | integer | read: start page; 1..2000 |
+| `to_page` | no | integer | read: end page; 1..2000 |
+| `query` | no | string | read: keyword filter; up to 120 chars |
+| `offset` | no | integer | read: char offset; 0..200000 |
 
 ### `market_events`
 
@@ -745,6 +754,7 @@ No inputs.
 | `query` | no | string | words every headline must contain, e.g. 'warning letter' or 'USFDA'; up to 80 chars |
 | `cap_band` | no | large / mid / small | - |
 | `min_severity` | no | low / medium / high / critical | - |
+| `audit_period` | no | annual / limited_review | - |
 | `limit` | no | integer | page size, at most 100; 1..100; default 30 |
 | `offset` | no | integer | rows to skip: pass the previous answer's next_offset to read the next page; 0..5000; default 0 |
 
@@ -863,6 +873,7 @@ No inputs.
 | `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
 | `days` | no | integer | 1..90; default 30 |
 | `page` | no | integer | 1..500; default 1 |
+| `sort` | no | session / value | default "session" |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
 ### `institutional_flows`
@@ -987,6 +998,8 @@ No inputs.
 |---|---|---|---|
 | `days` | no | integer | 7..365; default 90 |
 | `limit` | no | integer | 1..50; default 15 |
+| `offset` | no | integer | 0..999; default 0 |
+| `vs_issue` | no | below / above | - |
 
 ### `what_moved`
 
