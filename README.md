@@ -133,7 +133,7 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 | Tool | What it does | Example question |
 |---|---|---|
 | `search_company` | Find a listed company or a stock index by its name, ticker or code. | What is the ticker for Tata Consultancy Services? |
-| `company_snapshot` | One company at a glance (or batch up to 15 via symbols): last close, market cap, P/E, P/B, key ratios, growth over 3, 5 and 10 years, cash flow and EqScore. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time. | Give me a quick snapshot of Mazagon Dock. |
+| `company_snapshot` | One company at a glance (or batch up to 15): last close, market cap, P/E, P/B, RS rating (1-99), key ratios, 3/5/10y growth, cash flow and EqScore. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time. | Give me a quick snapshot of Mazagon Dock. |
 | `peers` | A company's listed peers in the same business, with their key figures. | Who are HDFC Asset Management's peers? |
 | `sector_overview` | All companies in a sector or industry with their key figures, largest first. | Show me the largest cement companies. |
 | `list_sectors` | The sectors eqdoc classifies companies into, with company counts. | Which sectors does eqdoc cover? |
@@ -188,7 +188,7 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 
 | Tool | What it does | Example question |
 |---|---|---|
-| `shareholding` | Who owns the company: promoter, foreign, domestic institution and public holdings by quarter, with pledges. | How has the promoter holding in Adani Ports changed this year? |
+| `shareholding` | Who owns the company: promoter, foreign, domestic institution and public holdings by quarter, with promoter shares encumbered (pledged or otherwise). | How has the promoter holding in Adani Ports changed this year? |
 | `portfolio_review` | A pasted list of holdings reviewed as a portfolio: value, weights, sector mix, concentration and every row left out. | Here are my holdings: Reliance 50, HDFC Bank 120, Infosys 80. Check this. |
 | `holders` | Find a named shareholder and every company they hold. | Which companies does LIC hold more than 5% of? |
 | `deals` | Bulk and block deals reported to the exchanges, for one company or the whole market; csv gives every deal in the window. | Were there any block deals in Zomato this month? |
@@ -224,7 +224,7 @@ Every screen and ranking runs on the conditions and measures you state; eqdoc ru
 
 | Tool | What it does | Example question |
 |---|---|---|
-| `screen` | Filter every listed company with simple conditions, like a stock screener. | Which companies have ROE above 20%, debt to equity below 0.5 and EqScore above 70? |
+| `screen` | Filter every listed company (Mainboard + SME) with conditions or full-market RS rating (1-99), like a stock screener. | Which companies have ROE above 20%, debt to equity below 0.5 and RS rating >= 90? |
 | `rule_backtest` | Test your own rule on daily prices: trades, win rate, return against holding and the Nifty 50, drawdown, by year. Past only; costs not modelled. | How would buying Nifty 50 stocks when RSI(14) is below 30 and the close is above the 200-day average, and leaving after 20 sessions, have done over five years? |
 | `compare` | Two to six companies side by side: valuation, ratios, growth over 3, 5 and 10 years, cash flow and EqScore. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time. | Compare TCS, Infosys and HCL Tech. |
 | `describe_data` | What data eqdoc holds and the exact names to ask for it by. | What figures can I ask for about banks? |

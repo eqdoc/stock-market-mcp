@@ -23,7 +23,7 @@ Example output (trimmed):
 
 ### `company_snapshot`
 
-One company's snapshot (symbol), or batch up to 15 in one call (symbols, 1 credit each): latest EOD close with date and change, market cap, P/E, P/B, dividend yield, 52-week range, latest filed year's key ratios (ROE, ROCE, margins, debt to equity, interest cover, payout; ratios inapplicable to banks/lenders/insurers omitted), sales and profit growth (latest year and 3/5/10-year CAGR), cash flow and working capital (OCF, capex, FCF, cash, debt, net debt, receivable/inventory/payable days, current ratio), headcount (employees and BRSR employees_and_workers with FY, basis and source; null if unrecorded), registered office from filings (null if unheld), sector, and EqScore with run date and peer group (not a recommendation).
+One company's snapshot (symbol), or batch up to 15 (symbols, 1 credit each): latest EOD close with date and change, market cap, P/E, P/B, dividend yield, 52-week range, rs_rating (1-99 across NSE+BSE Mainboard+SME) and momentum factors, latest FY ratios (ROE, ROCE, margins, D/E, interest cover, payout; lender-inapplicable omitted), growth (1/3/5/10y), cash flow & working capital (OCF, capex, FCF, cash, debt, net debt, receivable/inventory/payable days, current ratio), headcount (employees, BRSR employees_and_workers), registered office, sector, and EqScore (not a recommendation).
 
 - **Inputs**: `symbol` (optional): string (up to 20 chars); `symbols` (optional): array of string, 1-15
 - **Limits**: costs 1 credit of your monthly credits, plus records beyond the day's free ones
@@ -61,7 +61,7 @@ Example output (trimmed):
 
 ### `shareholding`
 
-One company's shareholding pattern by category (promoter, FII, DII, public, ...) for the latest quarters filed, in percent, with the promoter pledge where filed, and each quarter's original filing (the exchange's page for it) where eqdoc holds one. Why a stake changed: use prompt playbook_holder_change. format csv returns a private download link to the quarters as a CSV file.
+One company's shareholding pattern by category (promoter, FII, DII, public, ...) for the latest quarters filed, in percent, with promoter shares encumbered (pledged or otherwise) where filed, and each quarter's original filing (the exchange's page for it) where eqdoc holds one. Why a stake changed: use prompt playbook_holder_change. format csv returns a private download link to the quarters as a CSV file.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `quarters` (optional): integer (1..12), default 4; `format` (optional): json | csv, default "json"
 - **Limits**: costs 1 credit of your monthly credits, plus records beyond the day's free ones
@@ -99,9 +99,9 @@ Example output (trimmed):
 
 ### `screen`
 
-Screen listed companies with conditions (e.g. "Market Capitalization > 10000 AND Return on equity > 20 AND Debt to equity < 0.5") for a ranked shortlist. Supports AND/OR/brackets, numeric (> >= < <= = != BETWEEN), IS NOT NULL / HAS VALUE, text (= != IN), strict: true (exclude missing/undisclosed fields), sort, group_by ("sector"|"industry"), universe ("all"|"psu"), pagination (limit up to 50, offset), format "csv", and point-in-time as_of (YYYY-MM-DD). Rows carry quality flags. Full grammar & flags: eqdoc://docs/screen-grammar or describe_data(topic: 'screen_grammar'); fields: describe_data(topic: 'screen_fields').
+Screen listed companies with conditions (e.g. "Market Capitalization > 10000 AND Return on equity > 20 AND Debt to equity < 0.5") or RS bounds (min_rs_rating/max_rs_rating, 1-99 across all NSE+BSE Mainboard+SME) for a ranked shortlist. Supports AND/OR/brackets, numeric, IS NOT NULL, text (= != IN), strict: true, sort/sort_by (e.g. "rs_rating"), group_by ("sector"|"industry"), universe ("all"|"psu"), limit (up to 50), offset, format "csv", and as_of (YYYY-MM-DD). Rows carry flags and rs_rating. Grammar: eqdoc://docs/screen-grammar; fields: describe_data(topic: 'screen_fields').
 
-- **Inputs**: `query`: string (up to 2000 chars); `limit` (optional): integer (1..50), default 15; `top_n` (optional): integer (1..50); `offset` (optional): integer (0..10000), default 0; `sort` (optional): string (up to 80 chars); `group_by` (optional): sector | industry; `per_group` (optional): integer (1..10); `universe` (optional): all | psu; `strict` (optional): boolean; `as_of` (optional): string; `format` (optional): json | csv, default "json"
+- **Inputs**: `query` (optional): string (up to 2000 chars); `limit` (optional): integer (1..50), default 15; `top_n` (optional): integer (1..50); `offset` (optional): integer (0..10000), default 0; `sort` (optional): string (up to 80 chars); `sort_by` (optional): string (up to 80 chars); `min_rs_rating` (optional): integer (1..99); `max_rs_rating` (optional): integer (1..99); `group_by` (optional): sector | industry; `per_group` (optional): integer (1..10); `universe` (optional): all | psu; `strict` (optional): boolean; `as_of` (optional): string; `format` (optional): json | csv, default "json"
 - **Limits**: costs 5 credits of your monthly credits, plus records beyond the day's free ones, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 50 screens a day; 50 companies a call
 
 Example call:
@@ -327,7 +327,7 @@ Example output (trimmed):
 
 ### `peers`
 
-One company's listed peers (eqdoc's peer set, by business), each with its market cap and key figures (P/E, P/B, ROE, ROCE, operating margin, sales and profit growth), and the company's own beside them.
+One company's listed peers (same products first), each with why, its market cap and key figures (P/E, P/B, ROE, ROCE, operating margin, sales and profit growth), and the company's own beside them.
 
 - **Inputs**: `symbol`: string (up to 20 chars)
 - **Limits**: costs 1 credit of your monthly credits, plus records beyond the day's free ones
@@ -346,7 +346,7 @@ Example output (trimmed):
 
 ### `compare`
 
-Two to six companies side by side: each one's end-of-day snapshot, key ratios, growth (latest year; 3, 5, 10-year CAGR), latest-year cash flow and working capital, EqScore; per year (years, default 3): revenue, EBITDA, margin, net debt. P/E is eqdoc.com's: market cap over the latest four quarters' profit.
+Two to six companies side by side: each one's end-of-day snapshot, key ratios, growth (latest year; 3, 5, 10-year CAGR), latest-year cash flow and working capital, EqScore; per year (years, default 3): revenue, EBITDA, margin, net debt; the latest quarter's EBITDA as eqdoc reads it beside the company's own reported EBITDA, with its filing. P/E is eqdoc.com's: market cap over the latest four quarters' profit.
 
 - **Inputs**: `symbols`: array of string, 2-6; `years` (optional): integer (1..5), default 3
 - **Limits**: costs 3 credits of your monthly credits, plus records beyond the day's free ones
@@ -517,7 +517,7 @@ Example output (trimmed):
 
 ### `disclosed_kpis`
 
-Operating figures a company states in its own investor presentations, earnings-call transcripts, results releases and annual reports, which its financial statements leave out: order book and order inflow, assets under management, disbursements, gross and net NPA (stage 3), provision coverage, capital adequacy, ROA and ROE as reported, cash, net cash or net debt, borrowings, dividend per share, capacity and its use. Each with its period, filing date, document link, page and the quoted words, earlier periods, and stale: true when the company has filed something newer. This is the first step of the look-up (eqdoc's tables); search_filings is the next step when it is empty for the company or figure. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
+Operating figures a company states in its own investor presentations, earnings-call transcripts, results releases and annual reports, which its financial statements leave out: order book and order inflow, assets under management, disbursements, gross and net NPA (stage 3), provision coverage, capital adequacy, ROA and ROE as reported, cash, net cash or net debt, borrowings, dividend per share, capacity and its use, and EBITDA, adjusted EBITDA and their margins as the company reports them (its own measure, not eqdoc's operating profit) with its definition. Each with its period, filing date, document link, page and the quoted words, earlier periods, and stale: true when the company has filed something newer. This is the first step of the look-up (eqdoc's tables); search_filings is the next step when it is empty for the company or figure. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
 - **Inputs**: `symbol`: string (up to 20 chars); `kpis` (optional): array of string
 - **Limits**: costs 1 credit of your monthly credits, plus records beyond the day's free ones
@@ -1030,7 +1030,7 @@ Example output (trimmed):
 
 ### `rank_on_criteria`
 
-Ranks ONE group (an index, a sector or industry, or a bank group) on the measures the reader names, in their order (required, no default): profit_cagr_3y (3-year profit CAGR), roe, debt (debt to equity; bank: gross NPA), valuation (P/E vs its 5-year median; lender: P/B), ret_1y (1-year return). Each a percentile in the group; the score their average, ties broken in the order named; rows carry caveats. A ranking for comparison, not a recommendation.
+Ranks ONE group (an index, a sector or industry, or a bank group) on the measures the reader names, in their order (required, no default): profit_cagr_3y (3-year profit CAGR), roe, debt (debt to equity; lender: gross NPA), valuation (P/E vs its 5-year median; lender: P/B), ret_1y (1-year return). Each a percentile in the group; the score their average, ties broken in the order named; rows carry caveats. A ranking for comparison, not a recommendation.
 
 - **Inputs**: `group`: string (up to 60 chars); `measures`: array of string, 1-5; `largest` (optional): integer (3..50); `include_small` (optional): boolean
 - **Limits**: costs 5 credits of your monthly credits, plus records beyond the day's free ones, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows)
@@ -1619,9 +1619,9 @@ Example output (trimmed):
 
 ### `index_members`
 
-Which companies make up an index (the Nifty 50 constituents, the banks in Bank Nifty, how many companies are in the Sensex), as the index lists them, with the date the list was read, each member's sector and market cap and, where NSE publishes the index's weights (the Nifty 50 and Nifty Next 50, month-end), each member's weight_pct with weights_as_of, largest weight first, and each industry's share of the members; pass symbol too to ask whether one company is a member and, where weights are held, its weight in the index (symbol_weight_pct, e.g. Reliance in the Nifty 50). With symbol alone, no index: the named indices that company is in. It covers every NSE and BSE index the exchanges publish a member list for, including the BSE sector and strategy indices by name (BSE Capital Goods, BSE Power & Energy). For every other index the list carries no index weights and members are ordered by market cap. A big index lists its largest 60 members unless limit is raised (up to all of them); format csv returns every member (symbol, name, sector, industry, market cap) as one file.
+Which companies make up an index (the Nifty 50 constituents, the banks in Bank Nifty, how many companies are in the Sensex), as the index lists them, with the date the list was read (as_of: the list on a past day, broad Nifty indices from Apr 2024), each member's sector and market cap and, where NSE publishes the index's weights (the Nifty 50 and Nifty Next 50, month-end), each member's weight_pct with weights_as_of, largest weight first, and each industry's share of the members; pass symbol too to ask whether one company is a member and, where weights are held, its weight in the index (symbol_weight_pct, e.g. Reliance in the Nifty 50). With symbol alone, no index: the named indices that company is in. It covers every NSE and BSE index the exchanges publish a member list for, including the BSE sector and strategy indices by name (BSE Capital Goods, BSE Power & Energy). For every other index the list carries no index weights and members are ordered by market cap. A big index lists its largest 60 members unless limit is raised (up to all of them); format csv returns every member (symbol, name, sector, industry, market cap) as one file.
 
-- **Inputs**: `index` (optional): string (up to 60 chars); `symbol` (optional): string (up to 20 chars); `limit` (optional): integer (1..2000); `format` (optional): json | csv, default "json"
+- **Inputs**: `index` (optional): string (up to 60 chars); `symbol` (optional): string (up to 20 chars); `limit` (optional): integer (1..2000); `as_of` (optional): string; `format` (optional): json | csv, default "json"
 - **Limits**: costs 1 credit of your monthly credits, plus records beyond the day's free ones
 
 Example call:

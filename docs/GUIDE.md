@@ -339,7 +339,7 @@ Answer shape: The filed cause with date and link, the change in points, any seco
 | Tool | What it does | Example question |
 |---|---|---|
 | `search_company` | Find a listed company or a stock index by its name, ticker or code. | What is the ticker for Tata Consultancy Services? |
-| `company_snapshot` | One company at a glance (or batch up to 15 via symbols): last close, market cap, P/E, P/B, key ratios, growth over 3, 5 and 10 years, cash flow and EqScore. | Give me a quick snapshot of Mazagon Dock. |
+| `company_snapshot` | One company at a glance (or batch up to 15): last close, market cap, P/E, P/B, RS rating (1-99), key ratios, 3/5/10y growth, cash flow and EqScore. | Give me a quick snapshot of Mazagon Dock. |
 | `peers` | A company's listed peers in the same business, with their key figures. | Who are HDFC Asset Management's peers? |
 | `sector_overview` | All companies in a sector or industry with their key figures, largest first. | Show me the largest cement companies. |
 | `list_sectors` | The sectors eqdoc classifies companies into, with company counts. | Which sectors does eqdoc cover? |
@@ -394,7 +394,7 @@ Answer shape: The filed cause with date and link, the change in points, any seco
 
 | Tool | What it does | Example question |
 |---|---|---|
-| `shareholding` | Who owns the company: promoter, foreign, domestic institution and public holdings by quarter, with pledges. | How has the promoter holding in Adani Ports changed this year? |
+| `shareholding` | Who owns the company: promoter, foreign, domestic institution and public holdings by quarter, with promoter shares encumbered (pledged or otherwise). | How has the promoter holding in Adani Ports changed this year? |
 | `portfolio_review` | A pasted list of holdings reviewed as a portfolio: value, weights, sector mix, concentration and every row left out. | Here are my holdings: Reliance 50, HDFC Bank 120, Infosys 80. Check this. |
 | `holders` | Find a named shareholder and every company they hold. | Which companies does LIC hold more than 5% of? |
 | `deals` | Bulk and block deals reported to the exchanges, for one company or the whole market; csv gives every deal in the window. | Were there any block deals in Zomato this month? |
@@ -428,7 +428,7 @@ Answer shape: The filed cause with date and link, the change in points, any seco
 
 | Tool | What it does | Example question |
 |---|---|---|
-| `screen` | Filter every listed company with simple conditions, like a stock screener. | Which companies have ROE above 20%, debt to equity below 0.5 and EqScore above 70? |
+| `screen` | Filter every listed company (Mainboard + SME) with conditions or full-market RS rating (1-99), like a stock screener. | Which companies have ROE above 20%, debt to equity below 0.5 and RS rating >= 90? |
 | `rule_backtest` | Test your own rule on daily prices: trades, win rate, return against holding and the Nifty 50, drawdown, by year. Past only; costs not modelled. | How would buying Nifty 50 stocks when RSI(14) is below 30 and the close is above the 200-day average, and leaving after 20 sessions, have done over five years? |
 | `compare` | Two to six companies side by side: valuation, ratios, growth over 3, 5 and 10 years, cash flow and EqScore. | Compare TCS, Infosys and HCL Tech. |
 | `analyze` | Any calculation across companies: returns, rankings, medians, multi-condition screens and charts. | Which Nifty 500 companies rose more than 30% in a year and have receivables below 10% of sales? |
@@ -1053,22 +1053,26 @@ No inputs.
 | `index` | no | string | an NSE or BSE index by name, e.g. NIFTY 50, Bank Nifty, SENSEX, NIFTY SMALLCAP 250, BSE Capital Goods; up to 60 chars |
 | `symbol` | no | string | NSE/BSE code or ISIN; up to 20 chars |
 | `limit` | no | integer | members to list, largest first; the default is 60. A number at or above the index's member count lists them all; 1..2000 |
+| `as_of` | no | string | YYYY-MM-DD: the list in force that day; needs index |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
 ### `screen`
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `query` | yes | string | up to 2000 chars |
-| `limit` | no | integer | how many to return, the top N of the shortlist (default 15); 1..50; default 15 |
-| `top_n` | no | integer | the same as limit; 1..50 |
-| `offset` | no | integer | rows to skip: the next_offset of the previous page, to read past the first page; 0..10000; default 0 |
-| `sort` | no | string | optional: one field and asc/desc, e.g. 'roe desc'; without it the shortlist order applies; up to 80 chars |
-| `group_by` | no | sector / industry | top per_group of each sector or industry in one call |
-| `per_group` | no | integer | with group_by: how many from each group (default 3); 1..10 |
-| `universe` | no | all / psu | psu: government-owned listed companies in every sector |
-| `strict` | no | boolean | exclude rows with missing/undisclosed filtered fields |
-| `as_of` | no | string | a past date (YYYY-MM-DD, from 2016-01-01 to yesterday): screen as the market stood then, with no look-ahead; no shortlist order then, only the fields held for a past date |
+| `query` | no | string | up to 2000 chars |
+| `limit` | no | integer | top N (default 15); 1..50; default 15 |
+| `top_n` | no | integer | same as limit; 1..50 |
+| `offset` | no | integer | rows to skip (next_offset); 0..10000; default 0 |
+| `sort` | no | string | field and asc/desc, e.g. 'rs_rating desc'; up to 80 chars |
+| `sort_by` | no | string | alias for sort, e.g. 'rs_rating'; up to 80 chars |
+| `min_rs_rating` | no | integer | min RS rating (1-99, all NSE+BSE Mainboard+SME); 1..99 |
+| `max_rs_rating` | no | integer | max RS rating (1-99, all NSE+BSE Mainboard+SME); 1..99 |
+| `group_by` | no | sector / industry | top per_group of each sector or industry |
+| `per_group` | no | integer | rows per group (default 3); 1..10 |
+| `universe` | no | all / psu | psu: government-owned listed companies |
+| `strict` | no | boolean | exclude missing/undisclosed filtered fields |
+| `as_of` | no | string | past date (YYYY-MM-DD, from 2016-01-01) with no look-ahead |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
 ### `rule_backtest`
