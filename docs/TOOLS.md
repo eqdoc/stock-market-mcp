@@ -158,7 +158,7 @@ Example output (trimmed):
 
 Weekly tracker of announced NSE/BSE order wins grouped by Monday-Sunday IST weeks, theme (defence, railways, ems, capital-goods-epc, power-td, water, roads) and SEBI sector. Plain filed facts only: weekly theme/sector roll-ups, companies ranked by pct_of_sales or disclosed value (₹ crore), band/undisclosed/L1 counts kept separate, and unitemised order filings not yet read. Each order carries filed_at, page and quote. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
-- **Inputs**: `weeks` (optional): integer (1..52); `theme` (optional): defence | railways | ems | capital-goods-epc | power-td | water | roads; `sector` (optional): string (up to 60 chars); `min_pct_of_sales` (optional): number (0..100000); `sort` (optional): pct_of_sales | value
+- **Inputs**: `weeks` (optional): integer (1..52); `theme` (optional): defence | railways | ems | capital-goods-epc | power-td | water | roads; `sector` (optional): string (up to 60 chars); `min_pct_of_sales` (optional): number (0..100000); `sort` (optional): pct_of_sales | value; `limit` (optional): integer (1..50)
 - **Limits**: costs 3 credits of your monthly credits, plus records beyond the day's free ones
 
 Example call:
@@ -726,7 +726,7 @@ Example output (trimmed):
 
 ### `indicator_screen`
 
-Screen the market or up to 100 symbols on 1-5 indicator conditions joined by and/or (e.g. RSI < 30, ADX > 25 AND close > sma200, MACD crossing macd_signal within 3 sessions). Condition: { left, op (<, <=, >, >=, between, crosses_above, crosses_below), right, right_high?, within_sessions? (1-20) } with indicator names ('close', 'rsi', 'adx', 'macd', 'sma200', 'supertrend', 'bollinger_upper', 'atr', ...) or { indicator, params, output }. Optional symbols, index, sector, min_market_cap_cr, liquid, compact. Full list: describe_data('signals').
+Screen the market or up to 100 symbols on 1-5 indicator conditions joined by and/or (e.g. RSI < 30, ADX > 25 AND close > sma200, MACD crossing macd_signal within 3 sessions). Condition: { left, op (<, <=, >, >=, between, crosses_above, crosses_below), right, right_high?, within_sessions? (1-20) } with indicator names ('close', 'rsi', 'adx', 'macd', 'sma200', 'supertrend', 'bollinger_upper', 'atr', ...) or { indicator, params, output }. linregSlope (linear regression slope) params 14, 20, 50 or 100 ('linreg_slope_50'). Optional symbols, index, sector, min_market_cap_cr, liquid, compact. Full list: describe_data('signals').
 
 - **Inputs**: `conditions`: array of object, 1-5; `combine` (optional): and | or; `date` (optional): string; `symbols` (optional): array of string, 1-100; `index` (optional): string; `sector` (optional): string; `min_market_cap_cr` (optional): number (0..10000000); `liquid` (optional): liquid | all; `compact` (optional): boolean; `limit` (optional): integer (1..100); `timeframe` (optional): daily | weekly | monthly
 - **Limits**: costs 5 credits of your monthly credits, plus records beyond the day's free ones, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 50 screens a day; 50 companies a call
@@ -802,9 +802,9 @@ Example output (trimmed):
 
 ### `price_change`
 
-How any stock or index moved over any window you name, computed from the daily closing prices: the start and end closes with their dates, the change in points or rupees and in percent (price only, dividends excluded), the highest and lowest close with their dates, the maximum drawdown, annualised volatility, how many sessions rose and fell, and the best and worst session. instrument: an index in words (Nifty 50, Bank Nifty, Sensex, India VIX) or a company (symbol or name). Window: period as a person says it ('1 week', '5 sessions', '3 months', '1 year', 'ytd', 'this financial year', 'FY2025', 'calendar 2025'), or from (and optionally to) as YYYY-MM-DD. compare_to adds a second instrument over the same dates with the difference and the first one's beta against it. drawdowns_at_least_pct lists every fall of at least that percent from a peak. A window longer than the data is clipped to the first close on record, and says so. price_history has the day-by-day closes. A record of what happened, not a view of what follows.
+Stock or index move over any window from daily closes: start/end closes and dates, change in ₹/points and % (price only, ex-dividend), high/low closes, max drawdown, annualised volatility, up/down sessions, and best/worst session. instrument (or symbol): index (Nifty 50, Bank Nifty, Sensex, India VIX) or company (symbol, ISIN, name). Window: period ('1 week', '5 sessions', '3 months', '1 year', 'ytd', 'FY2025') or from/to (YYYY-MM-DD). compare_to adds a second instrument with spread and beta; drawdowns_at_least_pct lists falls >= N% from peak. Day-by-day closes: price_history.
 
-- **Inputs**: `instrument`: string (up to 60 chars); `period` (optional): string (up to 40 chars); `from` (optional): string; `to` (optional): string; `compare_to` (optional): string (up to 60 chars); `drawdowns_at_least_pct` (optional): number (1..100); `drawdowns_from` (optional): string
+- **Inputs**: `instrument` (optional): string (up to 60 chars); `symbol` (optional): string (up to 60 chars); `period` (optional): string (up to 40 chars); `from` (optional): string; `to` (optional): string; `compare_to` (optional): string (up to 60 chars); `drawdowns_at_least_pct` (optional): number (1..100); `drawdowns_from` (optional): string
 - **Limits**: costs 1 credit of your monthly credits, plus records beyond the day's free ones
 
 Example call:

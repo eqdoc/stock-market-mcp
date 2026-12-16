@@ -153,7 +153,7 @@ Daily limits: Each MCP call uses credits: 0–10 by tool, plus 1 credit per 100 
 
 Monthly credits: an account has 15,000 credits a month, shared with its Desk questions, and they reset on the 1st of each month. A plain lookup costs 1 credit, a search of the filings 5, a screen or an analysis 5, a backtest or a workbook 10, plus records beyond the day's free ones. When they are used up, a call is refused with: "eqdoc · Monthly credit limit reached: all N credits used this month (0 left). Resets on <date>. Details: eqdoc.com/profile. Upgrade for more credits: https://eqdoc.com/pricing (or write to harsh@eqdoc.com)."
 
-Every answer ends with a block such as "eqdoc · This call: 1,200 records fetched · 1 credit used Credits left: 688 of 1,000 today · 10,212 of 15,000 this month" (a free call says "free (0 credits)"; from 80% of the day's or month's credits it adds a reset time in IST and an upgrade link to https://eqdoc.com/pricing), and its `_meta` carries records_fetched, credits_used, credits_left_today, credits_limit_today, credits_left_month, credits_limit_month, resets_at (the next midnight IST) and help (`eqdoc://docs/credits`). A call that fails on eqdoc's side is refunded, and the block says so. `account_credits` gives the day's and month's credits and the last calls at no cost.
+Every answer ends with a block such as "eqdoc · This call: 1,200 records fetched · 1 credit used Credits left: 688 of 1,000 today · 10,212 of 15,000 this month" (a free call says "free (0 credits)"; from 80% of the day's or month's credits it adds a reset time in IST and an upgrade link to https://eqdoc.com/pricing), and its `_meta` carries records_fetched, credits_used, credits_left_today, credits_limit_today, credits_left_month, credits_limit_month, resets_at (the next midnight IST) and help (`eqdoc://docs/credits`). A call that fails on eqdoc's side is refunded, and so is a screen or backtest refused on its arguments alone (a setting that is not held), and the block says so. `account_credits` gives the day's and month's credits and the last calls at no cost.
 
 Daily guards that remain (per reader, resets at midnight IST): 50 screens, 100 analyses, 20 rule backtests, 10 feedback messages.
 
@@ -218,7 +218,7 @@ Arguments: `company` (optional), `date` (optional), `question` (optional).
 
 ```
 PLAYBOOK why_moved: Why did a share, or the top movers, move
-1. Resolve the company asked about with search_company; the move: price_change. Top gainers or losers: market_movers (market cap of at least ₹500 crore, say so), the largest three at most.
+1. Resolve the company asked about with search_company; move: company_snapshot and price_change. Top gainers/losers: market_movers (market cap at least ₹500 crore, say so), three at most.
 2. Count the move in sessions (sessions_between, session_note), never calendar days.
 3. what_moved on the day asked about (the latest settled session if none): filings that day, the sector's median move, institutional flows; then filing_events around it, or event_timeline for a window. Market-wide: sector_moves, institutional_flows.
 4. Also search_filings from six months before a window: orders, bans, penalties, rating actions, auditor exits.
@@ -666,6 +666,7 @@ No inputs.
 | `sector` | no | string | SEBI sector name; up to 60 chars |
 | `min_pct_of_sales` | no | number | min % of latest FY sales; 0..100000 |
 | `sort` | no | pct_of_sales / value | pct_of_sales (default) or value |
+| `limit` | no | integer | max companies to return (default 15, max 50); 1..50 |
 
 ### `event_timeline`
 
@@ -978,13 +979,14 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `instrument` | yes | string | an index in words (Nifty 50, Bank Nifty, Sensex, India VIX) or a company: symbol, ISIN or name; up to 60 chars |
-| `period` | no | string | the window as a person says it: '1 week', '5 sessions', '3 months', '1 year', 'ytd', 'FY2025'; or give from (and to) instead; up to 40 chars |
+| `instrument` | no | string | index (Nifty 50, Sensex, India VIX) or company: symbol, ISIN or name; up to 60 chars |
+| `symbol` | no | string | alias for instrument (symbol, ISIN, name or index); up to 60 chars |
+| `period` | no | string | window ('1 week', '3 months', '1 year', 'ytd', 'FY2025'); or use from/to; up to 40 chars |
 | `from` | no | string | YYYY-MM-DD |
 | `to` | no | string | YYYY-MM-DD |
-| `compare_to` | no | string | a second instrument over the same dates: an index or a company; up to 60 chars |
-| `drawdowns_at_least_pct` | no | number | list every fall of at least this percent from a peak; 1..100 |
-| `drawdowns_from` | no | string | with drawdowns_at_least_pct: only falls whose low came on or after this date |
+| `compare_to` | no | string | second instrument over the same dates; up to 60 chars |
+| `drawdowns_at_least_pct` | no | number | list falls >= this % from peak; 1..100 |
+| `drawdowns_from` | no | string | with drawdowns_at_least_pct: only lows on/after this date |
 
 ### `ipo_analysis`
 
@@ -1100,7 +1102,7 @@ No inputs.
 
 | Input | Required | Type | Note |
 |---|---|---|---|
-| `topic` | no | string | a dataset name, 'sectors', 'indices', 'screen_fields', 'field_mapping', 'signals', a doc spec ('quickstart', 'analyze_spec', 'screen_grammar', 'rule_backtest_spec'), or empty for the list of datasets; up to 60 chars |
+| `topic` | no | string | a dataset name, 'sectors', 'indices', 'screen_fields', 'field_mapping', 'signals', a doc spec ('agent', 'quickstart', 'analyze_spec', 'screen_grammar', 'rule_backtest_spec'), or empty for the list of datasets; up to 60 chars |
 
 Other tools point here for exact names: `analyze` reads datasets, sector and index names from it, topic `signals` lists the scanned chart signals `signal_screen` takes, `technicals_screen`'s conditions and the indicator names `indicator_screen` accepts, and topic `screen_fields` the field names `screen` reads. `topic` is a dataset name, `sectors`, `indices`, `screen_fields` or `signals`; with no topic it lists the datasets.
 
