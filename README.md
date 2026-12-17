@@ -2,7 +2,7 @@
 
 [![eqdoc MCP connector on Glama](https://glama.ai/mcp/connectors/io.github.eqdoc/stock-market-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.eqdoc/stock-market-mcp) [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.eqdoc%2Fstock--market--mcp-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.eqdoc/stock-market-mcp)
 
-Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to data on about 5,700 companies listed on India's NSE and BSE: financial statements as filed, shareholding, exchange filings and earnings calls, technical indicators, market-wide screens and signal backtests. 91 tools, read-only, every figure dated.
+Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to data on about 5,700 companies listed on India's NSE and BSE: financial statements as filed, shareholding, exchange filings and earnings calls, technical indicators, market-wide screens and signal backtests. 94 tools, read-only, every figure dated.
 
 - **Server URL:** `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP, OAuth sign-in)
 - **In Claude's connector directory:** https://claude.ai/directory/connectors/eqdoc (in Claude, Settings, then Connectors, then Browse, and search for eqdoc)
@@ -124,7 +124,7 @@ A client that only speaks stdio: `npx mcp-remote https://mcp.eqdoc.com/mcp`. It 
 
 More in [`examples/prompts.md`](examples/prompts.md).
 
-## Tools (91)
+## Tools (94)
 
 The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS.md).
 
@@ -217,6 +217,7 @@ The full reference, with every tool's inputs, is in [`docs/TOOLS.md`](docs/TOOLS
 | `indices` | NSE and BSE index levels at the last close, and India VIX. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time. | Where did the Nifty, Sensex and Bank Nifty close? |
 | `index_detail` | One index in detail: level, returns over several periods, 52-week range, all-time high, valuation and its place in its own history. Also returns the stored last traded price, refreshed about every five minutes in market hours, with its time. | How has the Nifty Bank done this year, and how far is it from its high? |
 | `index_members` | The companies in an index, the indices a company is in, and whether one company is a member. | Is Reliance in the Nifty 50, and which indices is it in? |
+| `sector_rotation` | Which sector indices led each week, month or quarter over up to 5 years, how often each led, which never did, and the latest ranking, in one call. | Which were the top 5 sectors each month over the past 2 years, and which never led? |
 
 ### Screening
 
@@ -268,6 +269,8 @@ Every screen and ranking runs on the conditions and measures you state; eqdoc ru
 | Tool | What it does | Example question |
 |---|---|---|
 | `account_credits` | Your eqdoc credits for the month: used (Desk, MCP and API together), the limit, what is left and when they reset. Costs 0 credits. | How many eqdoc credits do I have left this month? |
+| `get_memory` | Read your personal eqdoc research memory (memory.md), synced across eqdoc Desk, MCP and eqdoc.com/profile. Costs 0 credits. | Load my eqdoc research preferences from memory.md. |
+| `update_memory` | Save, append, replace or clear your personal eqdoc research memory (memory.md), only when you ask. Synced with Desk and eqdoc.com/profile. Costs 0 credits. | Remember in my eqdoc memory that I prefer consolidated numbers and ROCE above 18%. |
 | `whats_new` | What changed in eqdoc since you last connected, as dated releases, and which of your own earlier failed calls now work. Costs 0 credits. | What's new in eqdoc since I last connected? |
 | `eqdoc_version` | The eqdoc release and build you are connected to, for a bug report. Costs 0 credits. | Which version of eqdoc MCP am I on? |
 

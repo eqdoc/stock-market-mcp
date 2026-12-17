@@ -1,6 +1,6 @@
 # eqdoc MCP server: guide
 
-eqdoc serves Indian listed-company data (NSE and BSE) to AI assistants over MCP. Server URL: `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP). 91 tools, all read-only except `send_feedback`, which sends a message to the eqdoc team only when the user explicitly asks. Name a company by NSE symbol, BSE code or ISIN (see "Identifying companies"); `search_company` finds one by name. Every tool's inputs are listed under "Tool inputs" below.
+eqdoc serves Indian listed-company data (NSE and BSE) to AI assistants over MCP. Server URL: `https://mcp.eqdoc.com/mcp` (remote MCP, Streamable HTTP). 94 tools, all read-only except `send_feedback`, which sends a message to the eqdoc team only when the user explicitly asks. Name a company by NSE symbol, BSE code or ISIN (see "Identifying companies"); `search_company` finds one by name. Every tool's inputs are listed under "Tool inputs" below.
 
 Filed data and end-of-day closes, dated. last_price (where shown): a snapshot refreshed about every five minutes in market hours, with IST time; not a tick stream, not for timing orders. Flag a stalled, not_current or unread price_status. Figures as filed / computed by eqdoc; not investment advice. This holds for every tool and is not repeated in each tool's description.
 
@@ -423,6 +423,7 @@ Answer shape: The filed cause with date and link, the change in points, any seco
 | `indices` | NSE and BSE index levels at the last close, and India VIX. | Where did the Nifty, Sensex and Bank Nifty close? |
 | `index_detail` | One index in detail: level, returns over several periods, 52-week range, all-time high, valuation and its place in its own history. | How has the Nifty Bank done this year, and how far is it from its high? |
 | `index_members` | The companies in an index, the indices a company is in, and whether one company is a member. | Is Reliance in the Nifty 50, and which indices is it in? |
+| `sector_rotation` | Which sector indices led each week, month or quarter over up to 5 years, how often each led, which never did, and the latest ranking, in one call. | Which were the top 5 sectors each month over the past 2 years, and which never led? |
 
 ### Screening
 
@@ -471,6 +472,8 @@ Answer shape: The filed cause with date and link, the change in points, any seco
 | Tool | What it does | Example question |
 |---|---|---|
 | `account_credits` | Your eqdoc credits for the month: used (Desk, MCP and API together), the limit, what is left and when they reset. Costs 0 credits. | How many eqdoc credits do I have left this month? |
+| `get_memory` | Read your personal eqdoc research memory (memory.md), synced across eqdoc Desk, MCP and eqdoc.com/profile. Costs 0 credits. | Load my eqdoc research preferences from memory.md. |
+| `update_memory` | Save, append, replace or clear your personal eqdoc research memory (memory.md), only when you ask. Synced with Desk and eqdoc.com/profile. Costs 0 credits. | Remember in my eqdoc memory that I prefer consolidated numbers and ROCE above 18%. |
 | `whats_new` | What changed in eqdoc since you last connected, as dated releases, and which of your own earlier failed calls now work. Costs 0 credits. | What's new in eqdoc since I last connected? |
 | `eqdoc_version` | The eqdoc release and build you are connected to, for a bug report. Costs 0 credits. | Which version of eqdoc MCP am I on? |
 
@@ -1058,6 +1061,18 @@ No inputs.
 | `as_of` | no | string | YYYY-MM-DD: the list in force that day; needs index |
 | `format` | no | json / csv | json (the default) returns the figures; csv returns a private download link to a CSV file (valid 15 minutes) and a short preview; default "json" |
 
+### `sector_rotation`
+
+| Input | Required | Type | Note |
+|---|---|---|---|
+| `period` | no | week / month / quarter | week, month (default) or quarter; default "month" |
+| `lookback` | no | string | '6 months', '1 year' (default) ... '5 years'; up to 20 chars |
+| `from` | no | string | start, instead of lookback |
+| `to` | no | string | end; default the latest close |
+| `top_n` | no | integer | 1..10; default 5 |
+| `sectors` | no | array of string | sector index names, e.g. Nifty IT; omit for the default call |
+| `benchmark` | no | Nifty 500 / Nifty 50 / Nifty 100 / Nifty 200 / Nifty Midcap 150 / Nifty Smallcap 250 / Nifty Total Market | default "Nifty 500" |
+
 ### `screen`
 
 | Input | Required | Type | Note |
@@ -1303,6 +1318,17 @@ Send the spec's keys as the arguments themselves (`universe`, `columns`, `filter
 ### `account_credits`
 
 No inputs.
+
+### `get_memory`
+
+No inputs.
+
+### `update_memory`
+
+| Input | Required | Type | Note |
+|---|---|---|---|
+| `mode` | no | append / replace / clear | append, replace, or clear; default "append" |
+| `content` | no | string | Markdown text (8 KB UTF-8 max; ignored for clear) |
 
 ### `whats_new`
 

@@ -1636,6 +1636,25 @@ Example output (trimmed):
 { "index": "NIFTY 50", "as_of": "2026-11-09", "is_member": true, "members_on_record": 50, "members": [ { "symbol": "RELIANCE", "sector": "Oil Gas", "market_cap_cr": 1800000 } ] }
 ```
 
+### `sector_rotation`
+
+Which NSE sector indices led each week, month or quarter over up to 5 years, in ONE call (never loop price_history or sector_moves for this). Start with the default call (no sectors): each period's dates, its top N sector indices with return and gap to the benchmark (Nifty 500) in points, and the benchmark's return; persistence per sector (periods in the top N, longest run, last time in it, average rank, share beating the benchmark); never_top; the latest period's full ranking. Name sectors (up to 5) only when the reader wants those sectors' own period-by-period history; it costs more, and weekly detail covers at most 2 years. Price return of index closes, not total return. A sector index whose closes begin after the window starts is in not_ranked. A record of past moves, not a pick.
+
+- **Inputs**: `period` (optional): week | month | quarter, default "month"; `lookback` (optional): string (up to 20 chars); `from` (optional): string; `to` (optional): string; `top_n` (optional): integer (1..10), default 5; `sectors` (optional): array of string; `benchmark` (optional): Nifty 500 | Nifty 50 | Nifty 100 | Nifty 200 | Nifty Midcap 150 | Nifty Smallcap 250 | Nifty Total Market, default "Nifty 500"
+- **Limits**: costs 5 credits of your monthly credits, plus records beyond the day's free ones
+
+Example call:
+
+```json
+{"name":"sector_rotation","arguments":{"period":"month","lookback":"6 months"}}
+```
+
+Example output (trimmed):
+
+```json
+{ "basis": "price return", "period": "month", "as_of": "2026-11-30", "benchmark": "Nifty 500", "top_n": 5, "sectors_ranked": 21, "periods": [ { "period": "2026-11", "from_date": "2026-10-30", "to_date": "2026-11-30", "benchmark_pct": 11.39, "leaders": [ { "sector": "Nifty Realty", "return_pct": 21.03, "gap_pts": 9.64 } ] } ], "persistence": [ { "sector": "Nifty Media", "periods_in_top": 4, "periods_ranked": 6, "longest_run": 2, "last_in_top": "2026-10", "avg_rank": 8.3, "beat_benchmark_pct": 67 } ], "never_top": [ "Nifty Energy" ] }
+```
+
 ### `send_feedback`
 
 Sends a message the user wants to send to the eqdoc team (feedback, a bug or a data issue). It sends only the message, kind and optional symbol and tool given in its arguments.
@@ -1672,6 +1691,44 @@ Example output (trimmed):
 
 ```json
 { "plan": "Pro (Free till 31 Jan 2027)", "credits_used": 4150, "mcp_credits": 2900, "desk_credits": 1250, "monthly_limit": true, "credits_limit": 15000, "credits_remaining": 10850, "pct_used": 27.7, "resets_on": "1 Jan 2027, 05:30 IST" }
+```
+
+### `get_memory`
+
+Read your eqdoc memory.md (synced across Desk, MCP, and /profile). 0 credits.
+
+- **Inputs**: none
+- **Limits**: costs 0 credits of your monthly credits
+
+Example call:
+
+```json
+{"name":"get_memory","arguments":{}}
+```
+
+Example output (trimmed):
+
+```json
+{ "content": "# My Investing Profile\n- Prefer consolidated financials and ROCE > 18%.", "bytes": 69, "max_bytes": 8192, "updated_at": "2026-12-17T10:00:00.000Z", "empty": false }
+```
+
+### `update_memory`
+
+Update your eqdoc memory.md only when explicitly asked (append, replace, or clear; 8 KB cap; synced with Desk & /profile). 0 credits.
+
+- **Inputs**: `mode` (optional): append | replace | clear, default "append"; `content` (optional): string
+- **Limits**: costs 0 credits of your monthly credits
+
+Example call:
+
+```json
+{"name":"update_memory","arguments":{"mode":"append","content":"- Avoid companies with promoter pledge > 5%."}}
+```
+
+Example output (trimmed):
+
+```json
+{ "ok": true, "mode": "append", "content": "# My Investing Profile\n- Prefer consolidated financials and ROCE > 18%.\n\n- Avoid companies with promoter pledge > 5%.", "bytes": 115, "max_bytes": 8192, "updated_at": "2026-12-17T10:05:00.000Z" }
 ```
 
 ### `whats_new`
