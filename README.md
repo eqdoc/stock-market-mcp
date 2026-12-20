@@ -1,6 +1,8 @@
 # eqdoc MCP: stock market MCP server for Indian stocks (NSE & BSE)
 
 [![eqdoc MCP connector on Glama](https://glama.ai/mcp/connectors/io.github.eqdoc/stock-market-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.eqdoc/stock-market-mcp) [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.eqdoc%2Fstock--market--mcp-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.eqdoc/stock-market-mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-eqdoc-stock-market-mcp-9362cc8e/badge.svg)](https://www.tensorblock.co/mcp/servers/github-eqdoc-stock-market-mcp-9362cc8e)
+
 
 Connect Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI or any MCP client to data on about 5,700 companies listed on India's NSE and BSE: financial statements as filed, shareholding, exchange filings and earnings calls, technical indicators, market-wide screens and signal backtests. 94 tools, read-only, every figure dated.
 
