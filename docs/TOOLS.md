@@ -23,7 +23,7 @@ Example output (trimmed):
 
 ### `company_snapshot`
 
-One company's snapshot (symbol), or batch up to 15 (symbols, 1 credit each): latest EOD close with date and change, market cap, P/E, P/B, dividend yield, 52-week range, rs_rating (1-99 across NSE+BSE Mainboard+SME) and momentum factors, latest FY ratios (ROE, ROCE, margins, D/E, interest cover, payout; lender-inapplicable omitted), growth (1/3/5/10y), cash flow & working capital (OCF, capex, FCF, cash, debt, net debt, receivable/inventory/payable days, current ratio), headcount (employees, BRSR employees_and_workers), registered office, sector, and EqScore (not a recommendation).
+One company's snapshot (symbol), or batch up to 15 (symbols, 1 credit each answered): latest EOD close, date and change, market cap, P/E, P/B, dividend yield, 52-week range, rs_rating (1-99 across NSE+BSE Mainboard+SME) and momentum factors, latest FY ratios (ROE, ROCE, margins, D/E, interest cover, payout; lender-inapplicable omitted), growth (1/3/5/10y), cash flow & working capital (OCF, capex, FCF, cash, debt, net debt, receivable/inventory/payable days, current ratio), headcount (employees, BRSR employees_and_workers), registered office, sector, and EqScore (not a recommendation).
 
 - **Inputs**: `symbol` (optional): string (up to 20 chars); `symbols` (optional): array of string, 1-15
 - **Limits**: costs 1 credit of your monthly credits, plus records beyond the day's free ones
