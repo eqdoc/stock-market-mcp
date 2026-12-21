@@ -99,7 +99,7 @@ Example output (trimmed):
 
 ### `screen`
 
-Screen listed companies with conditions (e.g. "Market Capitalization > 10000 AND Return on equity > 20 AND Debt to equity < 0.5") or RS bounds (min_rs_rating/max_rs_rating, 1-99 across all NSE+BSE Mainboard+SME) for a ranked shortlist. Supports AND/OR/brackets, numeric, IS NOT NULL, text (= != IN), strict: true, sort/sort_by (e.g. "rs_rating"), group_by ("sector"|"industry"), universe ("all"|"psu"), limit (up to 50), offset, format "csv", and as_of (YYYY-MM-DD). Rows carry flags and rs_rating. Grammar: eqdoc://docs/screen-grammar; fields: describe_data(topic: 'screen_fields').
+Screen listed companies with conditions (e.g. "Market Capitalization > 10000 AND Return on equity > 20 AND Debt to equity < 0.5"; Screener.in field names work as pasted) or RS bounds (min_rs_rating/max_rs_rating, 1-99 across all NSE+BSE Mainboard+SME) for a ranked shortlist. Supports AND/OR/brackets, numeric, IS NOT NULL, text (= != IN), strict: true, sort/sort_by (e.g. "rs_rating"), group_by ("sector"|"industry"), universe ("all"|"psu"), limit (up to 50), offset, format "csv", and as_of (YYYY-MM-DD). Rows carry flags and rs_rating. Grammar: eqdoc://docs/screen-grammar; fields: describe_data(topic: 'screen_fields').
 
 - **Inputs**: `query` (optional): string (up to 2000 chars); `limit` (optional): integer (1..50), default 15; `top_n` (optional): integer (1..50); `offset` (optional): integer (0..10000), default 0; `sort` (optional): string (up to 80 chars); `sort_by` (optional): string (up to 80 chars); `min_rs_rating` (optional): integer (1..99); `max_rs_rating` (optional): integer (1..99); `group_by` (optional): sector | industry; `per_group` (optional): integer (1..10); `universe` (optional): all | psu; `strict` (optional): boolean; `as_of` (optional): string; `format` (optional): json | csv, default "json"
 - **Limits**: costs 5 credits of your monthly credits, plus records beyond the day's free ones, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 50 screens a day; 50 companies a call
@@ -137,9 +137,9 @@ Example output (trimmed):
 
 ### `order_wins`
 
-Orders and contracts listed Indian companies filed with NSE/BSE (LODR order filings, from April 2024): client, value in ₹ crore (or band/foreign currency), order type (new, amendment, extension, cancellation, l1), execution period, geography, promoter_interest, related_party, company_sales_cr, sales_fy, order_pct_of_sales, counts_as_win, page and quote. With symbol: one company's orders (default 365d, max 3y) and quarterly disclosed totals. Without symbol: market-wide orders (max 400d), filterable by client, sector, min_value_cr, min_pct_of_sales, wins_only, related_party, sorted by value or pct_of_sales (50/page via offset). Repeat filings are folded. First step of lookup; use search_filings if absent, or filings/documents(read) for one PDF. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
+Orders and contracts listed Indian companies filed with NSE/BSE (LODR order filings, from April 2024): client, value_cr = the NEW business in ₹ crore (or band/foreign currency; an add-on's total after it is value_total_cr/new_vs_total, context only), order type (new, add_on, amendment, extension, cancellation, l1), execution period, geography, promoter_interest, related_party, company_sales_cr, sales_fy, order_pct_of_sales, counts_as_win, page and quote. With symbol: one company's orders (default 365d, max 3y) and quarterly disclosed totals. Without symbol: market-wide orders (max 400d), filterable by client, sector, min_value_cr, min_pct_of_sales, wins_only, related_party, sorted by value or pct_of_sales (50/page via offset); by_sector ranks sectors by orders won and value (group_by sector: every order, no floor). Repeat filings are folded. First step of lookup; use search_filings if absent, or filings/documents(read) for one PDF. `filing_url` opens the filing on eqdoc.com; `pdf_url` opens the PDF.
 
-- **Inputs**: `symbol` (optional): string (up to 20 chars); `since` (optional): string; `until` (optional): string; `client` (optional): string (up to 80 chars); `min_value_cr` (optional): number (0..1000000); `order_type` (optional): new | amendment | extension | cancellation | l1 | other; `min_pct_of_sales` (optional): number (0..1000000); `wins_only` (optional): boolean; `related_party` (optional): yes | no | unstated; `offset` (optional): integer (0..5000); `sort` (optional): value | pct_of_sales; `sector` (optional): string (up to 60 chars)
+- **Inputs**: `symbol` (optional): string (up to 20 chars); `since` (optional): string; `until` (optional): string; `client` (optional): string (up to 80 chars); `min_value_cr` (optional): number (0..1000000); `order_type` (optional): new | add_on | amendment | extension | cancellation | l1 | other; `min_pct_of_sales` (optional): number (0..1000000); `wins_only` (optional): boolean; `related_party` (optional): yes | no | unstated; `offset` (optional): integer (0..5000); `sort` (optional): value | pct_of_sales; `sector` (optional): string (up to 60 chars); `group_by` (optional): sector
 - **Limits**: costs 3 credits of your monthly credits, plus records beyond the day's free ones
 
 Example call:
@@ -1676,7 +1676,7 @@ Example output (trimmed):
 
 ### `account_credits`
 
-Your eqdoc credits: used and left today and this month, free records used today, the last 10 calls and how credits are calculated. Answers credits left and why a call cost what it did. Costs 0 credits.
+Your eqdoc credits: used and left today and this month, bought credits, free records used today, the last 10 calls and how credits are calculated. Answers credits left and why a call cost what it did. Costs 0 credits.
 
 - **Inputs**: none
 - **Limits**: costs 0 credits of your monthly credits
@@ -1690,7 +1690,7 @@ Example call:
 Example output (trimmed):
 
 ```json
-{ "plan": "Pro (Free till 31 Jan 2027)", "credits_used": 4150, "mcp_credits": 2900, "desk_credits": 1250, "monthly_limit": true, "credits_limit": 15000, "credits_remaining": 10850, "pct_used": 27.7, "resets_on": "1 Jan 2027, 05:30 IST" }
+{ "plan": "Pro (Free till 31 Jan 2027)", "credits_used": 4150, "mcp_credits": 2900, "desk_credits": 1250, "monthly_limit": true, "credits_limit": 20000, "credits_remaining": 15850, "pct_used": 20.8, "resets_on": "1 Jan 2027, 05:30 IST" }
 ```
 
 ### `get_memory`
@@ -1714,7 +1714,7 @@ Example output (trimmed):
 
 ### `update_memory`
 
-Update your eqdoc memory.md only when explicitly asked (append, replace, or clear; 8 KB cap; synced with Desk & /profile). 0 credits.
+Update eqdoc memory.md (append/replace/clear, 8 KB cap, synced with Desk & /profile, 0 credits). Never write silently; when a user states a durable rule or watchlist not in memory.md, offer in 1 line to save it and write only if confirmed.
 
 - **Inputs**: `mode` (optional): append | replace | clear, default "append"; `content` (optional): string
 - **Limits**: costs 0 credits of your monthly credits

@@ -121,6 +121,18 @@ The same steps as the eqdoc.com/mcp page.
 3. Set Authentication to MCP OAuth2 and create a new credential. Leave Register Client Automatically on (older n8n versions call it Use Dynamic Client Registration), then connect and sign in with your eqdoc account.
 4. Under Tools to Include choose All, or Selected to pick the tools the agent may call, then run the workflow.
 
+### Claude Duet
+1. Claude Duet uses the connectors on your Claude account, so add eqdoc there. In claude.ai, open Customize, then Connectors, and choose Add custom connector (or add eqdoc from Claude's connector directory).
+2. Name it eqdoc and paste the server URL `https://mcp.eqdoc.com/mcp`.
+3. Choose Connect, sign in with your eqdoc account and approve access.
+4. Open Claude Duet with the same Claude account. eqdoc is already there; ask it to watch filings or results for you.
+
+### Muse
+1. In Muse, open Settings, then Connectors, and choose Add custom connector.
+2. Paste the server URL `https://mcp.eqdoc.com/mcp` and save.
+3. Muse opens the eqdoc sign-in. Sign in with your eqdoc account and approve access.
+4. Ask Muse about any Indian listed company, or give it a job to repeat, such as checking new filings each morning.
+
 ### Anything else
 A client that only speaks stdio: `npx mcp-remote https://mcp.eqdoc.com/mcp`. It opens the same sign-in in the browser and relays stdio to the server.
 
@@ -149,11 +161,11 @@ A client that only speaks stdio: `npx mcp-remote https://mcp.eqdoc.com/mcp`. It 
 
 ## Limits
 
-Daily limits: Each MCP call uses credits: 0–10 by tool, plus 1 credit per 100 records beyond the first 2,000 records a day (a record is one line of data, such as a day's price, a quarter's result or a filing). Pro: 15,000 credits a month, MCP (and API) up to 1,000 credits a day. Free: 1,000 a month, MCP up to 100 a day. The month is shared across eqdoc Desk and MCP; eqdoc Desk has no daily credit limit, only the monthly one. Daily credits reset at midnight IST. At the day's limit, a call is refused with "eqdoc · Daily credit limit reached: all N credits used today (0 left). Resets at midnight IST (in <time>). This month: N of N credits left. Details: eqdoc.com/profile. Upgrade for higher limits: https://eqdoc.com/pricing (or write to harsh@eqdoc.com)."; free calls still answer.
+Daily limits: Each MCP call uses credits: 0–10 by tool, plus 1 credit per 100 records beyond the first 2,000 records a day (a record is one line of data, such as a day's price, a quarter's result or a filing). Until 31 Jan 2027 every account has Pro free: 20,000 credits a month shared across eqdoc Desk and MCP, MCP (and API) up to 1,500 credits a day, and eqdoc Desk has no daily credit limit. From 1 Feb 2027, and on Max from the day it starts, eqdoc Desk and MCP share one daily and one monthly allowance: Free 100 a day and 1,000 a month, Pro 2,000 and 20,000, Max 4,000 and 60,000. Bought credits (credit packs) never expire and are used only after the plan's daily or monthly credits run out. Daily credits reset at midnight IST. At the day's limit, a call is refused with "You've used today's N credits. They reset at midnight IST (in <time>). To keep going now: · Buy 5,000 credits for ₹99, never expire: https://eqdoc.com/profile?buy=credits · Get Max, 4,000 a day: https://eqdoc.com/profile?upgrade=max"; free calls still answer.
 
-Monthly credits: an account has 15,000 credits a month, shared with its Desk questions, and they reset on the 1st of each month. A plain lookup costs 1 credit, a search of the filings 5, a screen or an analysis 5, a backtest or a workbook 10, plus records beyond the day's free ones. When they are used up, a call is refused with: "eqdoc · Monthly credit limit reached: all N credits used this month (0 left). Resets on <date>. Details: eqdoc.com/profile. Upgrade for more credits: https://eqdoc.com/pricing (or write to harsh@eqdoc.com)."
+Monthly credits: an account has 20,000 credits a month, shared with its Desk questions, and they reset on the 1st of each month. A plain lookup costs 1 credit, a search of the filings 5, a screen or an analysis 5, a backtest or a workbook 10, plus records beyond the day's free ones. When they are used up, a call is refused with: "You've used this month's N credits. They reset on <date>. To keep going now: · Buy 5,000 credits for ₹99, never expire: https://eqdoc.com/profile?buy=credits · Get Max, 60,000 a month: https://eqdoc.com/profile?upgrade=max"
 
-Every answer ends with a block such as "eqdoc · This call: 1,200 records fetched · 1 credit used Credits left: 688 of 1,000 today · 10,212 of 15,000 this month" (a free call says "free (0 credits)"; from 80% of the day's or month's credits it adds a reset time in IST and an upgrade link to https://eqdoc.com/pricing), and its `_meta` carries records_fetched, credits_used, credits_left_today, credits_limit_today, credits_left_month, credits_limit_month, resets_at (the next midnight IST) and help (`eqdoc://docs/credits`). A call that fails on eqdoc's side is refunded, and so is a screen or backtest refused on its arguments alone (a setting that is not held), and the block says so. `account_credits` gives the day's and month's credits and the last calls at no cost.
+Every answer ends with a block such as "eqdoc · This call: 1,200 records fetched · 1 credit used Credits left: 688 of 1,500 today · 10,212 of 20,000 this month" (a free call says "free (0 credits)"; from 80% of the day's or month's credits it adds a reset time in IST and an upgrade link to https://eqdoc.com/pricing), and its `_meta` carries records_fetched, credits_used, credits_left_today, credits_limit_today, credits_left_month, credits_limit_month, resets_at (the next midnight IST) and help (`eqdoc://docs/credits`). A call that fails on eqdoc's side is refunded, and so is a screen or backtest refused on its arguments alone (a setting that is not held), and the block says so. `account_credits` gives the day's and month's credits and the last calls at no cost.
 
 Daily guards that remain (per reader, resets at midnight IST): 50 screens, 100 analyses, 20 rule backtests, 10 feedback messages.
 
@@ -165,8 +177,8 @@ Per minute: a budget of 120 units. A lookup weighs 1, a screen, comparison or va
 
 ## Access, disconnecting and your data
 
-- **Sign-in**: an access token lasts 1 hour and your app refreshes it for you; a refresh token lasts 30 days, then your app asks you to sign in again.
-- **Disconnect**: remove eqdoc from your assistant's connector or MCP settings. In Claude or ChatGPT, open the connector and remove it; in Claude Code run `claude mcp remove eqdoc`; in Codex run `codex mcp remove eqdoc`; in Gemini, custom connectors are not listed under Installed on the Connectors page, so open Settings, then Developer Mode, then Choose an app, and remove eqdoc there; in Gemini CLI, Antigravity, Cursor, VS Code, Windsurf or Zed, delete the eqdoc entry from the config file; in Perplexity, open the connector and remove it; in Cline remove eqdoc from MCP Servers; in Copilot Studio remove the tool from the agent; in n8n delete the MCP Client Tool node and its credential. To end the access on eqdoc's side too, write to support@eqdoc.com from your account's email.
+- **Sign-in**: an access token lasts 24 hours and your app refreshes it for you; a refresh token lasts 30 days, then your app asks you to sign in again.
+- **Disconnect**: remove eqdoc from your assistant's connector or MCP settings. In Claude or ChatGPT, open the connector and remove it (Claude Duet uses the Claude connector, so removing it there removes it from Duet too); in Muse, open Settings, then Connectors, and remove eqdoc; in Claude Code run `claude mcp remove eqdoc`; in Codex run `codex mcp remove eqdoc`; in Gemini, custom connectors are not listed under Installed on the Connectors page, so open Settings, then Developer Mode, then Choose an app, and remove eqdoc there; in Gemini CLI, Antigravity, Cursor, VS Code, Windsurf or Zed, delete the eqdoc entry from the config file; in Perplexity, open the connector and remove it; in Cline remove eqdoc from MCP Servers; in Copilot Studio remove the tool from the agent; in n8n delete the MCP Client Tool node and its credential. To end the access on eqdoc's side too, write to support@eqdoc.com from your account's email.
 - **Logging**: eqdoc records each tool call (your account, the app, the tool, its arguments, the outcome and the response) to run the service and apply the limits. It does not receive your conversation with the AI app, only the tool calls the app makes. Sign-in tokens are not written to these records, and your IP address only as a salted hash.
 - **Questions, problems, a connection ended**: support@eqdoc.com. Inside a conversation, `send_feedback` sends the team a message, but only when you ask for it.
 
@@ -186,11 +198,11 @@ Besides the monthly credits, each reader has a budget of 120 units a minute. A p
 
 ### Usage is held to monthly credits (2026-12-04)
 
-Each call costs credits (a plain lookup 1, a search of the filings 5, a screen or an analysis 5, a backtest or a workbook 10, plus records beyond the day's free ones) and an account has 15,000 credits a month, counted with its Desk questions. When they are used the call is refused until the month turns, and a top-up can be asked for at support@eqdoc.com. Screens, analyses, rule backtests and feedback messages keep a daily guard beside the credits.
+Each call costs credits (a plain lookup 1, a search of the filings 5, a screen or an analysis 5, a backtest or a workbook 10, plus records beyond the day's free ones) and an account has 20,000 credits a month, counted with its Desk questions. When they are used the call is refused until the month turns, and a top-up can be asked for at support@eqdoc.com. Screens, analyses, rule backtests and feedback messages keep a daily guard beside the credits.
 
 ### Daily limits and record-based credits (2026-12-10)
 
-Each MCP call uses credits: 0–10 by tool, plus 1 credit per 100 records beyond the first 2,000 records a day (a record is one line of data, such as a day's price, a quarter's result or a filing). Pro: 15,000 credits a month, MCP (and API) up to 1,000 credits a day. Free: 1,000 a month, MCP up to 100 a day. The month is shared across eqdoc Desk and MCP; eqdoc Desk has no daily credit limit, only the monthly one. Daily credits reset at midnight IST.
+Each MCP call uses credits: 0–10 by tool, plus 1 credit per 100 records beyond the first 2,000 records a day (a record is one line of data, such as a day's price, a quarter's result or a filing). Until 31 Jan 2027 every account has Pro free: 20,000 credits a month shared across eqdoc Desk and MCP, MCP (and API) up to 1,500 credits a day, and eqdoc Desk has no daily credit limit. From 1 Feb 2027, and on Max from the day it starts, eqdoc Desk and MCP share one daily and one monthly allowance: Free 100 a day and 1,000 a month, Pro 2,000 and 20,000, Max 4,000 and 60,000. Bought credits (credit packs) never expire and are used only after the plan's daily or monthly credits run out. Daily credits reset at midnight IST.
 
 ## Playbooks
 
@@ -652,13 +664,14 @@ No inputs.
 | `until` | no | string | YYYY-MM-DD |
 | `client` | no | string | awarding party words, e.g. Ministry of Defence, NHAI, railway; up to 80 chars |
 | `min_value_cr` | no | number | min ₹ crore across companies (default 500; 0 with client/min_pct_of_sales); 0..1000000 |
-| `order_type` | no | new / amendment / extension / cancellation / l1 / other | - |
+| `order_type` | no | new / add_on / amendment / extension / cancellation / l1 / other | - |
 | `min_pct_of_sales` | no | number | min % of latest full-year sales across companies; 0..1000000 |
-| `wins_only` | no | boolean | only new awards (drops L1, amendments, extensions, cancellations, MoUs) |
+| `wins_only` | no | boolean | only new awards and add-ons (drops L1, amendments, extensions, cancellations, MoUs) |
 | `related_party` | no | yes / no / unstated | filter by filing's related-party answer |
 | `offset` | no | integer | rows to skip (pass next_offset); 0..5000 |
 | `sort` | no | value / pct_of_sales | value (default) or pct_of_sales |
 | `sector` | no | string | SEBI sector or industry, e.g. Power, Capital Goods, Construction; up to 60 chars |
+| `group_by` | no | sector | sector: rank sectors over every order |
 
 ### `order_book`
 
