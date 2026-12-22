@@ -216,7 +216,7 @@ Example output (trimmed):
 Backtest a structured daily trading rule on historical NSE/BSE closes over up to 10 years (up to 50 symbols, an index, or a sector; omitting top tests all of them up to 50). Entry and exit rules are data (indicator comparisons or events), entered at the NEXT session's open after the signal. Returns trade count, win rate, strategy vs buy-and-hold and Nifty 50 returns, max drawdown, and up to 100 listed trades (statistics count all trades). Brokerage, taxes and slippage are NOT modelled. It is a record of what the rule did in the past, not a signal or a prediction. Full allowed indicator/event names, operators, caps and examples: MCP resource eqdoc://docs/rule-backtest-spec or describe_data(topic: 'rule_backtest_spec').
 
 - **Inputs**: `symbols` (optional): array of string, 1-50; `index` (optional): string (up to 60 chars); `sector` (optional): string (up to 60 chars); `top` (optional): integer (1..50); `entry`: object; `exit`: object; `years` (optional): number (..10); `from` (optional): string; `to` (optional): string
-- **Limits**: costs 10 credits of your monthly credits, plus records beyond the day's free ones, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 20 rule backtests a day
+- **Limits**: costs 10 credits of your monthly credits, plus records beyond the day's free ones, more when it reads millions of stored rows (3 over 1 million rows, 10 over 10 million rows); also counts against 50 rule backtests a day
 
 Example call:
 
